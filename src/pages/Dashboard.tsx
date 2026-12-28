@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, CalendarCog, Palmtree, CalendarDays, CalendarRange, Clock, HandCoins, Landmark, MessageSquareWarning, PiggyBank, Wallet } from 'lucide-react'
+import { ArrowRight, Banknote, CalendarCog, Palmtree, CalendarDays, CalendarRange, Clock, HandCoins, Landmark, MessageSquareWarning, PiggyBank } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import BreakdownBar from '../components/BreakdownBar'
@@ -13,11 +13,9 @@ import RunSwitcher from '../components/RunSwitcher'
 import { formatCurrencyWhole, formatDate } from '../lib/format'
 import { sumResults } from '../lib/payroll'
 import { timeLeft } from '../lib/runStatus'
-import { daysBetween, frequencyLabel, parseISODate, toISODate, upcomingDeadlines } from '../lib/schedule'
-import { employmentStatus } from '../lib/employment'
+import { daysBetween, frequencyLabel, parseISODate, upcomingDeadlines } from '../lib/schedule'
 import { segmentsOf } from '../lib/segments'
 import { useChecks } from '../lib/useChecks'
-import TimesheetCallout from '../components/TimesheetCallout'
 import Help from '../components/Help'
 import { usePortal } from '../portal'
 import { usePrefs } from '../prefs'
@@ -27,7 +25,7 @@ export default function Dashboard() {
   const { t, locale } = usePrefs()
   const { session } = usePortal()
   const store = useStore()
-  const { company, payDate, view, status, current, deadline, activity, employees, period, openRun, frequency } = store
+  const { company, payDate, view, status, current, deadline, activity, period, openRun, frequency } = store
   const [editingDates, setEditingDates] = useState(false)
   const ptoPending = store.pto.requests.filter((r) => r.status === 'pending').length
   const checks = useChecks()
@@ -46,7 +44,6 @@ export default function Dashboard() {
   const hello = hour < 12 ? t('좋은 아침이에요', 'Good morning') : hour < 18 ? t('좋은 오후예요', 'Good afternoon') : t('좋은 저녁이에요', 'Good evening')
   const firstName = (session?.name ?? company.ownerName).split(' ')[0]
   const flagged = checks.filter((c) => c.severity !== 'info').length
-  const activeCount = employees.filter((e) => employmentStatus(e, toISODate(now)) !== 'former').length
 
   const cta = {
     draft: { text: t('급여 입력 시작', 'Start payroll'), msg: flagged ? t(`제출 전에 살펴볼 항목이 ${flagged}건 있어요`, `${flagged} item(s) to look at before submitting`) : t('근무시간과 팁을 입력하고 회계법인에 제출하세요', 'Enter hours and tips, then submit to your CPA') },
@@ -146,17 +143,9 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <TimesheetCallout />
-
       <PayrollSchedule now={now} onAsk={openChat} />
 
-      <section className="tiles four">
-        <div className="tile card">
-          <Wallet size={20} className="tile-icon" aria-hidden />
-          <span className="tile-label">{t('급여 입금 합계', 'Paychecks')}</span>
-          <span className="tile-value">{formatCurrencyWhole(totals.net)}</span>
-          <span className="muted small">{t(`재직 ${activeCount}명 · 카드 팁 포함`, `${activeCount} active · incl. card tips`)}</span>
-        </div>
+      <section className="tiles">
         <div className="tile card">
           <HandCoins size={20} className="tile-icon" aria-hidden />
           <span className="tile-label">{t('이번 회차 팁', 'Tips this run')}</span>
@@ -190,7 +179,6 @@ export default function Dashboard() {
         <section className="card">
           <div className="card-head">
             <h2>{t('자동 점검', 'Smart checks')}</h2>
-            <Link to="/run" className="link">{t('급여 실행으로', 'Go to payroll')}</Link>
           </div>
           <CheckList checks={checks} limit={4} />
         </section>

@@ -202,7 +202,7 @@ export function CompanyProvider({ companyId, initialRun, children }: { companyId
       update((c) => {
         const e = c.employees.find((x) => x.id === id)
         if (!e) return c
-        const label = date ? `${date.slice(5).replace('-', '/')}` : ''
+        const label = date ? date.replaceAll('-', '/') : ''
         return {
           ...c,
           employees: c.employees.map((x) => (x.id === id ? { ...x, active: !date, terminationDate: date ?? undefined } : x)),
@@ -310,7 +310,7 @@ export function CompanyProvider({ companyId, initialRun, children }: { companyId
       }),
 
     changeRunDates: async (dates, actorName, actor = 'client') => {
-      const label = (iso: string) => iso.slice(5).replace('-', '/')
+      const label = (iso: string) => iso.replaceAll('-', '/')
       update((c) => ({
         ...c,
         activity: [event(actor, actorName, 'settings',

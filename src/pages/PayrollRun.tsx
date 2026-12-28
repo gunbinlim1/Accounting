@@ -1,13 +1,12 @@
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Clock, FileSpreadsheet, Info, Lock, MessageSquareWarning, OctagonAlert, Palmtree, Printer, RotateCcw, Search, Send, TriangleAlert, Undo2,
+  ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Clock, Info, Lock, MessageSquareWarning, OctagonAlert, Palmtree, Printer, RotateCcw, Search, Send, TriangleAlert, Undo2,
 } from 'lucide-react'
 import { Fragment, useMemo, useState, type KeyboardEvent } from 'react'
 import CheckList from '../components/CheckList'
 import Help from '../components/Help'
-import TimesheetCallout from '../components/TimesheetCallout'
+import TimesheetPanel from '../components/TimesheetPanel'
 import { approvedHoursInPeriod, policyAppliesTo, ptoLedger } from '../lib/pto'
 import FringeEditor from '../components/FringeEditor'
-import ImportDialog from '../components/ImportDialog'
 import PaymentsTable from '../components/PaymentsTable'
 import PayStub from '../components/PayStub'
 import PayrollReview from '../components/PayrollReview'
@@ -28,8 +27,7 @@ import { usePrefs } from '../prefs'
 import { useStore } from '../store'
 import type { Employee, TimeEntry } from '../types'
 import { compareByName, fullName } from '../lib/names'
-import { summarizeTimesheet, usesTimesheet } from '../lib/timesheet'
-import { Link } from 'react-router-dom'
+import { summarizeTimesheet, timesheetProgress, usesTimesheet } from '../lib/timesheet'
 
 
 /** 표 안의 숫자 입력 — Enter/↑/↓로 같은 열의 위아래 칸으로 이동 */
@@ -125,7 +123,6 @@ export default function PayrollRun() {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string | null>(null)
   const [justSubmitted, setJustSubmitted] = useState(false)
-  const [importOpen, setImportOpen] = useState(false)
   const [now] = useState(() => new Date())
   const me = session?.name ?? company.ownerName
   /** 팁 기능을 쓰는 회사이거나, 이번 회차에 팁이 이미 입력된 경우 팁 칸을 보여 줌 */
@@ -186,6 +183,7 @@ export default function PayrollRun() {
   }, [active, query, t])
 
   /** 일별 타임시트로 시간을 넣는 직원 — 정규·OT(와 팁) 칸은 타임시트에서 계산 */
+  const sheetProgress = timesheetProgress(active, time, period.start, period.end)
   const onSheet = (e: Employee) => e.payType !== 'salary' && usesTimesheet(time[e.id], period.start, period.end)
   const sheetTips = (e: Employee) => onSheet(e) && summarizeTimesheet(time[e.id]?.daily, period.start, period.end).tipsEntered
   const fromSheet = (v: number, money?: boolean) => (
@@ -325,7 +323,6 @@ export default function PayrollRun() {
       <div className="page run-page">
         {header}
         {firmNote}
-        <TimesheetCallout />
 
         <section className="card table-card">
           <div className="table-toolbar">
@@ -334,13 +331,12 @@ export default function PayrollRun() {
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('직원 검색', 'Search people')} />
             </div>
             <div className="toolbar-actions">
-              <Link className="btn sm primary" to="/timesheet">
-                <Clock size={15} aria-hidden /> {t('일별 타임시트', 'Daily timesheet')}
-              </Link>
-              <button className="btn sm import-btn" onClick={() => setImportOpen(true)}>
-                <FileSpreadsheet size={15} aria-hidden /> {t('엑셀·CSV 가져오기', 'Import Excel/CSV')}
-              </button>
-              <Help>{t('시급·회당 급여는 이번 회차에만 적용되고, "기본값으로 저장"을 누르면 직원 정보에도 반영돼요. Enter 또는 ↑↓ 키로 위아래 칸을 이동할 수 있어요.', 'Rates apply to this run only; "Save as default" updates the employee. Use Enter or ↑↓ to move between rows.')}</Help>
+              {sheetProgress.total > 0 && (
+                <span className={`ts-progress-pill${sheetProgress.started === sheetProgress.total ? ' done' : ''}`}>
+                  <Clock size={13} aria-hidden /> {t(`타임시트 ${sheetProgress.started}/${sheetProgress.total}명`, `Timesheets ${sheetProgress.started}/${sheetProgress.total}`)}
+                </span>
+              )}
+              <Help>{t('시급 직원은 이름 아래 "타임시트"를 누르면 달력이 열려요. 날마다 출근·퇴근을 고르면 정규·초과근무 시간이 자동으로 채워져요. 시급·회당 급여는 이번 회차에만 적용되고, "기본값으로 저장"을 누르면 직원 정보에도 반영돼요.', 'For hourly staff, tap "Timesheet" under the name to open a calendar — pick in/out times and hours fill in. Rates apply to this run only; "Save as default" updates the employee.')}</Help>
               <span className="muted small">{t('모두 적용:', 'Apply to all:')}</span>
               {approvedPending && <button className="chip on" onClick={applyApprovedLeave}><Palmtree size={13} aria-hidden /> {t('승인된 휴가 반영', 'Fill approved time off')}</button>}
               {lastRun && <button className="chip" onClick={() => applyAll((e) => lastRun.time[e.id] && { ...lastRun.time[e.id], daily: undefined, timeOff: time[e.id]?.timeOff })}>{t('지난번과 동일', 'Same as last')}</button>}
@@ -392,12 +388,12 @@ export default function PayrollRun() {
                               {e.hireDate >= period.start && <span className="tag info emp-date-tag">{t(`${md(e.hireDate)} 입사 · 첫 급여`, `Started ${md(e.hireDate)} · first check`)}</span>}
                               {e.terminationDate && e.terminationDate <= period.end && <span className="tag warn emp-date-tag">{t(`${md(e.terminationDate)} 퇴사 · 마지막 급여`, `Left ${md(e.terminationDate)} · final check`)}</span>}
                               {!salary && (
-                                <Link className="ts-link" to={`/timesheet?emp=${e.id}`}>
+                                <button type="button" className={`ts-link${isOpen ? ' on' : ''}${onSheet(e) ? ' done' : ''}`} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : e.id)}>
                                   <Clock size={12} aria-hidden />
                                   {onSheet(e)
                                     ? t(`타임시트 ${summarizeTimesheet(h.daily, period.start, period.end).daysWorked}일`, `Timesheet · ${summarizeTimesheet(h.daily, period.start, period.end).daysWorked} days`)
-                                    : t('타임시트로 입력', 'Use timesheet')}
-                                </Link>
+                                    : t('타임시트 입력', 'Enter timesheet')}
+                                </button>
                               )}
                             </div>
                           </div>
@@ -453,6 +449,7 @@ export default function PayrollRun() {
                         <tr className="detail-row">
                           <td colSpan={(tipsOn ? 9 : 7) + (ptoOn ? 1 : 0)}>
                             <div className="row-detail">
+                              {!salary && <TimesheetPanel e={e} disabled={false} />}
                               <div className="row-detail-facts">
                                 {r.hours > 0 && (
                                   <span>
@@ -498,14 +495,6 @@ export default function PayrollRun() {
           </div>
         </section>
 
-        {importOpen && (
-          <ImportDialog
-            companyId={company.id}
-            employees={employees}
-            onClose={() => setImportOpen(false)}
-            onApply={(updates) => { updates.forEach((u) => setTime(u.id, 'regular' in u.patch || 'overtime' in u.patch ? { ...u.patch, daily: undefined } : u.patch)); setImportOpen(false) }}
-          />
-        )}
 
         <div className="action-bar">
           <div className="action-bar-inner">

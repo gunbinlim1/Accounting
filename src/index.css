@@ -1930,3 +1930,31 @@ h1 .help-pop { font-size: 0.82rem; }
 .ts-cell { gap: 0.35rem; }
 .ts-cell .ts-select:not(.set) { color: var(--muted); font-weight: 500; }
 .ts-cell .ts-money input::placeholder { color: var(--muted); }
+
+/* 급여 실행 표 안 타임시트 (2026-12-28: 별도 타임시트 메뉴 대신 직원 줄에서 펼침) */
+button.ts-link { border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 0.12rem 0.55rem; margin-top: 0.3rem; cursor: pointer; }
+button.ts-link:hover { text-decoration: none; filter: brightness(0.97); }
+button.ts-link.done { background: var(--good-soft); color: var(--good); }
+button.ts-link.on { background: var(--accent); color: var(--accent-ink); }
+.ts-progress-pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; font-weight: 650; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.ts-progress-pill.done { background: var(--good-soft); color: var(--good); }
+.detail-row .row-detail { padding-left: 0; }
+.detail-row .ts-calendar { padding: 0; }
+.detail-row .ts-quickfill { border-radius: 12px; }
+.ts-quickfill { border: 1px dashed var(--border); border-radius: 12px; }
+.ts-emp { padding: 0 0 0.25rem; border: 0; }
+.ts-emp .ts-facts { margin-left: 0; }
+
+/* 회계법인 타임시트: 직원 칩 (이름은 한 번만) */
+.ts-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ts-chip-btn { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.84rem; font-weight: 550; color: var(--text-2); }
+.ts-chip-btn i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.ts-chip-btn.ok i { background: var(--good); }
+.ts-chip-btn.warn i { background: var(--warn); }
+.ts-chip-btn small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ts-chip-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+/* 급여 실행 표를 카드 폭 안에 맞춤 (펼친 타임시트 달력이 잘리지 않게) */
+.run-table td, .run-table th { padding-left: 0.6rem; padding-right: 0.6rem; }
+.run-table .cell-input { width: 5.4rem; }
+.run-table .rate-edit { width: 7.4rem; }
+.run-table .avatar.sm { display: none; }
