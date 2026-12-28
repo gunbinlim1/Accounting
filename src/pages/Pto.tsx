@@ -1,4 +1,5 @@
 import { CalendarPlus, Check, ChevronDown, Clock, Palmtree, Plus, Settings2, X } from 'lucide-react'
+import Help from '../components/Help'
 import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { formatDate } from '../lib/format'
 import { compareByName, fullName } from '../lib/names'
@@ -215,8 +216,7 @@ function PageHead({ t, action }: { t: T; action?: ReactNode }) {
   return (
     <header className="page-head row between wrap">
       <div>
-        <h1>{t('휴가 (PTO)', 'Time off (PTO)')}</h1>
-        <p className="lead">{t('직원별 휴가 잔액을 보고, 신청을 승인하고, 쓴 휴가를 급여에 반영해요.', 'See balances, approve requests, and pay time off through payroll.')}</p>
+        <h1>{t('휴가 (PTO)', 'Time off (PTO)')} <Help>{t('직원별 휴가 잔액을 보고, 신청을 승인하고, 쓴 휴가를 급여에 반영해요.', 'See balances, approve requests, and pay time off through payroll.')}</Help></h1>
       </div>
       {action}
     </header>

@@ -165,10 +165,8 @@ export default function Employees() {
                       <span className="avatar" style={{ background: `hsl(${hue} 70% 92%)`, color: `hsl(${hue} 45% 32%)` }}>{initials(fullName(e))}</span>
                       <span className="plist-name">
                         <strong>{fullName(e)}<EmploymentTag e={e} today={todayIso} />{multi && <> <FrequencyBadge frequency={e.payFrequency ?? 'biweekly'} name={scheduleOf(e, schedules)?.name || undefined} size="sm" /></>}</strong>
-                        <small>
-                          {jobLabel(e, t)} · {t('입사', 'Hired')} {formatDate(new Date(e.hireDate + 'T00:00'), locale, { year: 'numeric', month: 'short', day: 'numeric' })}
-                          {e.terminationDate && <> → {t('퇴사', 'Left')} {formatDate(new Date(e.terminationDate + 'T00:00'), locale, { year: 'numeric', month: 'short', day: 'numeric' })}</>}
-                          {e.hireDate <= todayIso && <> ({tenureLabel(tenureMonths(e, todayIso), t)})</>} · SSN {maskSsn(e.ssnLast4)}
+                        <small title={`${t('입사', 'Hired')} ${formatDate(new Date(e.hireDate + 'T00:00'), locale, { year: 'numeric', month: 'short', day: 'numeric' })} · SSN ${maskSsn(e.ssnLast4)}`}>
+                          {jobLabel(e, t)}{e.hireDate <= todayIso && <> · {tenureLabel(tenureMonths(e, todayIso), t)}</>}
                         </small>
                       </span>
                     </span>
@@ -230,7 +228,7 @@ export default function Employees() {
           </ul>
         )}
         <p className="table-hint muted small">
-          {t(`${list.length}명 표시 · 행을 누르면 W-4·I-9를 포함한 직원 정보를 수정할 수 있어요. 변경 내용은 회계법인에 기록됩니다 (${me}).`, `${list.length} shown · Click a row to edit details including W-4 and I-9. Changes are logged for your CPA (${me}).`)}
+          {t(`${list.length}명`, `${list.length} shown`)}
         </p>
       </section>
     </div>

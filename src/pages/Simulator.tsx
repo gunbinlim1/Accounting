@@ -1,4 +1,5 @@
 import { HandCoins, Lightbulb, PiggyBank, RotateCcw } from 'lucide-react'
+import Help from '../components/Help'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import BreakdownBar from '../components/BreakdownBar'
@@ -93,10 +94,7 @@ export default function Simulator() {
     <div className="page">
       <header className="page-head">
         <p className="eyebrow">{t('만약에…?', 'What if…?')}</p>
-        <h1>{t('급여 시뮬레이터', 'Pay simulator')}</h1>
-        <p className="lead">
-          {t('시급 인상, OT, 팁, 401(k)를 바꿔 보면 직원이 손에 쥐는 돈과 회사 인건비가 어떻게 달라지는지 바로 보여 드려요.', 'Change the rate, OT, tips or 401(k) to see what the employee keeps and what the company pays.')}
-        </p>
+        <h1>{t('급여 시뮬레이터', 'Pay simulator')} <Help>{t('시급 인상, OT, 팁, 401(k)를 바꿔 보면 직원이 손에 쥐는 돈과 회사 인건비가 어떻게 달라지는지 바로 보여 드려요.', 'Change the rate, OT, tips or 401(k) to see what the employee keeps and what the company pays.')}</Help></h1>
       </header>
 
       <div className="person-picker">

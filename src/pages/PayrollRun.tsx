@@ -3,6 +3,7 @@ import {
 } from 'lucide-react'
 import { Fragment, useMemo, useState, type KeyboardEvent } from 'react'
 import CheckList from '../components/CheckList'
+import Help from '../components/Help'
 import TimesheetCallout from '../components/TimesheetCallout'
 import { approvedHoursInPeriod, policyAppliesTo, ptoLedger } from '../lib/pto'
 import FringeEditor from '../components/FringeEditor'
@@ -208,7 +209,7 @@ export default function PayrollRun() {
         <p className="eyebrow">{company.dba} · {t('정기 급여', 'Regular payroll')}</p>
         <h1>{t('급여 실행', 'Run payroll')} <StatusBadge status={status} /></h1>
         <RunSwitcher />
-        <p className="run-freqs">{openRun.schedules.map(({ schedule: sc }) => <FrequencyBadge key={sc.id} frequency={sc.frequency} name={sc.name || undefined} detail size="md" />)}</p>
+        <p className="run-freqs">{openRun.schedules.map(({ schedule: sc }) => <FrequencyBadge key={sc.id} frequency={sc.frequency} name={sc.name || undefined} size="md" />)}</p>
         <div className="run-meta">
           <span>
             <CalendarDays size={15} aria-hidden /> {t('급여 기간', 'Pay period')}{' '}
@@ -339,6 +340,7 @@ export default function PayrollRun() {
               <button className="btn sm import-btn" onClick={() => setImportOpen(true)}>
                 <FileSpreadsheet size={15} aria-hidden /> {t('엑셀·CSV 가져오기', 'Import Excel/CSV')}
               </button>
+              <Help>{t('시급·회당 급여는 이번 회차에만 적용되고, "기본값으로 저장"을 누르면 직원 정보에도 반영돼요. Enter 또는 ↑↓ 키로 위아래 칸을 이동할 수 있어요.', 'Rates apply to this run only; "Save as default" updates the employee. Use Enter or ↑↓ to move between rows.')}</Help>
               <span className="muted small">{t('모두 적용:', 'Apply to all:')}</span>
               {approvedPending && <button className="chip on" onClick={applyApprovedLeave}><Palmtree size={13} aria-hidden /> {t('승인된 휴가 반영', 'Fill approved time off')}</button>}
               {lastRun && <button className="chip" onClick={() => applyAll((e) => lastRun.time[e.id] && { ...lastRun.time[e.id], daily: undefined, timeOff: time[e.id]?.timeOff })}>{t('지난번과 동일', 'Same as last')}</button>}
@@ -494,9 +496,6 @@ export default function PayrollRun() {
               </tfoot>
             </table>
           </div>
-          <p className="table-hint muted small">
-            {t('시급·회당 급여는 이번 회차에만 적용되고, "기본값으로 저장"을 누르면 직원 정보에도 반영돼요. Enter 또는 ↑↓ 키로 위아래 칸을 이동할 수 있어요.', 'Rates apply to this run only; "Save as default" updates the employee. Use Enter or ↑↓ to move between rows.')}
-          </p>
         </section>
 
         {importOpen && (
@@ -530,11 +529,8 @@ export default function PayrollRun() {
       {firmNote}
       <PayrollReview view={view} checks={checks} payDate={payDate} />
       <p className="muted small submit-note">
-        <Info size={14} aria-hidden />
-        {t(
-          `제출하면 ${company.dba}의 이번 회차 자료가 회계법인으로 전달되고 잠깁니다. 회계법인이 검토 후 처리하면 급여명세서가 발행돼요.`,
-          `Submitting sends this run to your CPA and locks it. Pay stubs are issued once they process it.`,
-        )}
+        <Lock size={14} aria-hidden />
+        {t('제출하면 잠기고, 회계법인이 검토·처리하면 급여명세서가 발행돼요.', 'Submitting locks the run; stubs are issued once your CPA processes it.')}
       </p>
 
       <div className="action-bar">

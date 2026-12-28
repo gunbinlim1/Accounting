@@ -1,4 +1,5 @@
 import { Building, FileCheck2, Landmark, Mail, Plug, Send } from 'lucide-react'
+import Help from '../components/Help'
 import { useState, type ReactNode } from 'react'
 import { usePrefs } from '../prefs'
 
@@ -30,8 +31,7 @@ export default function FirmSettings() {
     <div className="page">
       <header className="page-head">
         <p className="eyebrow">{t('회계법인 관리자', 'Firm admin')}</p>
-        <h1>{t('지급·납부 연결', 'Payment & filing rails')}</h1>
-        <p className="lead">{t('급여 지급, 세금 납부, 신고에 쓰는 채널입니다. 모든 고객은 각자의 EIN으로 처리되고, 돈은 고객 계좌에서 인출됩니다.', 'Channels used to pay employees, remit taxes and file. Every client is processed under its own EIN, funded from its own account.')}</p>
+        <h1>{t('지급·납부 연결', 'Payment & filing rails')} <Help>{t('급여 지급, 세금 납부, 신고에 쓰는 채널입니다. 모든 고객은 각자의 EIN으로 처리되고, 돈은 고객 계좌에서 인출됩니다.', 'Channels used to pay employees, remit taxes and file. Every client is processed under its own EIN, funded from its own account.')}</Help></h1>
       </header>
       <section className="card">
         <ul className="rails">

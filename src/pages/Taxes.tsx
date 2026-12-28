@@ -1,4 +1,5 @@
 import { CheckCircle2, FileCheck2, FileText, Landmark, ShieldCheck, TriangleAlert } from 'lucide-react'
+import Help from '../components/Help'
 import { useCallback, useMemo, useState } from 'react'
 import FiledReturns from '../components/FiledReturns'
 import W2Preview from '../components/W2Preview'
@@ -60,16 +61,14 @@ export default function Taxes() {
     <div className="page">
       <header className="page-head">
         <p className="eyebrow">{company.dba} · EIN {company.ein}</p>
-        <h1>{t('세금·신고', 'Taxes & filings')}</h1>
-        <p className="lead">{t('회계법인이 고객님 EIN으로 대리 신고하고, 세금은 등록된 계좌에서 인출해 기한 내 납부합니다.', 'Your CPA files under your EIN as reporting agent and pays taxes from your account on time.')}</p>
+        <h1>{t('세금·신고', 'Taxes & filings')} <Help>{t('회계법인이 고객님 EIN으로 대리 신고하고, 세금은 등록된 계좌에서 인출해 기한 내 납부합니다.', 'Your CPA files under your EIN as reporting agent and pays taxes from your account on time.')}</Help></h1>
       </header>
 
       <section className={`card filing-card${authReady ? '' : ' warn'}`}>
         <div className="filing-main">
           <ShieldCheck size={22} aria-hidden />
           <div>
-            <strong>{t('신고·납부 방식: 회계법인 대리 신고 (Reporting Agent)', 'Filing method: CPA as reporting agent')}</strong>
-            <p className="muted small">{t('941·940은 IRS Form 8655 위임으로, 텍사스 C-3는 TWC 대리인 권한으로 고객 EIN·계정에 신고합니다. 납부는 고객 계좌에서 인출됩니다.', 'Forms 941/940 under IRS Form 8655; Texas C-3 under TWC agent access — all on your EIN and account, paid from your bank.')}</p>
+            <strong>{t('회계법인 대리 신고 (Reporting Agent)', 'CPA files as reporting agent')} <Help>{t('941·940은 IRS Form 8655 위임으로, 텍사스 C-3는 TWC 대리인 권한으로 고객 EIN·계정에 신고합니다. 납부는 고객 계좌에서 인출됩니다.', 'Forms 941/940 under IRS Form 8655; Texas C-3 under TWC agent access — all on your EIN and account, paid from your bank.')}</Help></strong>
           </div>
         </div>
         <div className="auth-chips">

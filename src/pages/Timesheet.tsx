@@ -1,6 +1,7 @@
 import {
-  AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, ClipboardCopy, Clock, Eraser, FileSpreadsheet, Info, Lock, Pencil, Upload, Wand2, X,
+  AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, ClipboardCopy, Clock, Eraser, FileSpreadsheet, Lock, Pencil, Upload, Wand2, X,
 } from 'lucide-react'
+import Help from '../components/Help'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import FrequencyBadge from '../components/FrequencyBadge'
@@ -109,8 +110,7 @@ export default function Timesheet() {
           <span className="ts-hero-icon"><Clock size={26} aria-hidden /></span>
           <div>
             <p className="eyebrow">{company.dba}</p>
-            <h1>{t('타임시트', 'Timesheet')} <StatusBadge status={status} /></h1>
-            <p className="lead">{t('달력에서 날마다 출근·퇴근·휴게를 고르기만 하면 근무 시간과 초과근무(주 40시간 초과)가 계산되어 급여 실행에 자동으로 들어가요.', 'Pick in, out and break times on the calendar — hours and overtime (over 40 a week) are calculated and go straight into payroll.')}</p>
+            <h1>{t('타임시트', 'Timesheet')} <StatusBadge status={status} /> <Help>{t('달력에서 날마다 출근·퇴근·휴게를 고르기만 하면 근무 시간과 초과근무(주 40시간 초과)가 계산되어 급여 실행에 자동으로 들어가요.', 'Pick in, out and break times on the calendar — hours and overtime (over 40 a week) are calculated and go straight into payroll.')}</Help></h1>
             <div className="run-meta">
               <span><CalendarDays size={15} aria-hidden /> {t('급여 기간', 'Pay period')} <strong>{md(period.start)} – {md(period.end)}</strong></span>
               <span>{t('지급일', 'Pay date')} <strong>{formatDate(parseISODate(payDate), locale)}</strong></span>
@@ -313,10 +313,10 @@ function EmployeeSheet({ e, disabled, isFirm }: { e: Employee; disabled: boolean
                   ) : (
                     <>
                       <label className="ts-field"><span>{t('출근', 'In')}</span>
-                        <TimeSelect value={p?.in} disabled={lock} lang={lang} placeholder="—" label={`${md(iso)} ${t('출근', 'time in')}`} onChange={(v) => setDay(iso, { in: v })} />
+                        <TimeSelect value={p?.in} disabled={lock} lang={lang} placeholder={t('출근', 'In')} label={`${md(iso)} ${t('출근', 'time in')}`} onChange={(v) => setDay(iso, { in: v })} />
                       </label>
                       <label className="ts-field"><span>{t('퇴근', 'Out')}</span>
-                        <TimeSelect value={p?.out} disabled={lock} lang={lang} placeholder="—" label={`${md(iso)} ${t('퇴근', 'time out')}`} onChange={(v) => setDay(iso, { out: v })} />
+                        <TimeSelect value={p?.out} disabled={lock} lang={lang} placeholder={t('퇴근', 'Out')} label={`${md(iso)} ${t('퇴근', 'time out')}`} onChange={(v) => setDay(iso, { out: v })} />
                       </label>
                       <label className="ts-field"><span>{t('휴게', 'Break')}</span>
                         <BreakSelect p={p} disabled={lock} t={t} lang={lang} label={`${md(iso)} ${t('휴게', 'break')}`} onChange={(patch) => setDay(iso, patch)} />
@@ -325,7 +325,7 @@ function EmployeeSheet({ e, disabled, isFirm }: { e: Employee; disabled: boolean
                         <label key={k} className="ts-field ts-tip"><span>{k === 'cashTips' ? t('현금 팁', 'Cash tips') : t('카드 팁', 'Card tips')}</span>
                           <span className="ts-money">
                             <span aria-hidden>$</span>
-                            <input type="number" inputMode="decimal" min={0} step="0.01" disabled={lock} placeholder="0" value={p?.[k] ?? ''}
+                            <input type="number" inputMode="decimal" min={0} step="0.01" disabled={lock} placeholder={k === 'cashTips' ? t('현금 팁', 'Cash') : t('카드 팁', 'Card')} value={p?.[k] ?? ''}
                               aria-label={`${md(iso)} ${k === 'cashTips' ? t('현금 팁', 'cash tips') : t('카드 팁', 'card tips')}`}
                               onChange={(ev) => setDay(iso, { [k]: ev.target.value === '' ? undefined : Math.max(0, Number(ev.target.value) || 0) })} />
                           </span>
@@ -335,7 +335,7 @@ function EmployeeSheet({ e, disabled, isFirm }: { e: Employee; disabled: boolean
                       {problem && <small className="ts-cell-problem">{problemText(problem, t)}</small>}
                       {!lock && (
                         <div className="ts-cell-tools">
-                          <button type="button" title={t('앞 근무일과 같게', 'Same as previous shift')} onClick={() => copyFromPrevious(iso)}><ClipboardCopy size={13} aria-hidden /> {t('앞날 복사', 'Copy prev')}</button>
+                          <button type="button" title={t('앞 근무일과 같게', 'Same as previous shift')} aria-label={t('앞 근무일과 같게', 'Same as previous shift')} onClick={() => copyFromPrevious(iso)}><ClipboardCopy size={14} aria-hidden /></button>
                           {dayHasEntry(p) && <button type="button" title={t('이 날 지우기', 'Clear day')} aria-label={t('이 날 지우기', 'Clear day')} onClick={() => clearDay(iso)}><Eraser size={13} aria-hidden /></button>}
                         </div>
                       )}
@@ -356,7 +356,14 @@ function EmployeeSheet({ e, disabled, isFirm }: { e: Employee; disabled: boolean
       </div>
 
       <div className="card ts-summary">
-        <h3>{t('이번 기간 합계 → 급여 실행에 자동 반영', 'Period totals → sent to payroll automatically')}</h3>
+        <h3>{t('이번 기간 합계', 'Period totals')} <span className="ts-sync"><CheckCircle2 size={13} aria-hidden /> {t('급여 실행에 자동 반영', 'Synced to payroll')}</span>
+          <Help>
+            {weekly
+              ? t('달력 한 줄이 한 주예요. 초과근무는 주마다 40시간을 넘는 시간이고, 휴게 시간은 무급으로 빠져요.', 'Each calendar row is one workweek. Overtime is hours over 40 in a week; breaks are unpaid.')
+              : t('월 2회·매월 급여는 주(週)가 급여 기간 경계에서 나뉠 수 있어요. 기간 첫날부터 7일씩 계산했고, 경계에 걸친 주의 초과근무는 회계법인이 확인해요.', 'With semimonthly or monthly pay, workweeks can straddle periods. We count 7-day weeks from the period start; your CPA reviews overtime in split weeks.')}
+            {showTips && !s.tipsEntered && <> {t('날마다 팁을 적지 않으면 급여 실행 화면에 넣은 팁 합계를 그대로 써요.', 'Without daily tips, the tip totals on the payroll screen are used.')}</>}
+          </Help>
+        </h3>
         <dl className="ts-sum-grid">
           <div><dt>{t('총 근무', 'Total hours')}</dt><dd>{s.hours}h</dd></div>
           <div><dt>{t('정규', 'Regular')}</dt><dd>{s.regular}h</dd></div>
@@ -372,15 +379,6 @@ function EmployeeSheet({ e, disabled, isFirm }: { e: Employee; disabled: boolean
           <ul className="ts-problems">
             {s.problems.map((d) => <li key={d}><AlertTriangle size={14} aria-hidden /> {md(d)} — {problemText(dayProblem(daily[d]), t)}</li>)}
           </ul>
-        )}
-        <p className="muted small">
-          <Info size={13} aria-hidden />{' '}
-          {weekly
-            ? t('달력 한 줄이 한 주예요. 초과근무는 주마다 40시간을 넘는 시간이고, 휴게 시간은 무급으로 빠져요.', 'Each calendar row is one workweek. Overtime is hours over 40 in a week; breaks are unpaid.')
-            : t('월 2회·매월 급여는 주(週)가 급여 기간 경계에서 나뉠 수 있어요. 기간 첫날부터 7일씩 계산했고, 경계에 걸친 주의 초과근무는 회계법인이 확인해요.', 'With semimonthly or monthly pay, workweeks can straddle periods. We count 7-day weeks from the period start; your CPA reviews overtime in split weeks.')}
-        </p>
-        {!s.tipsEntered && showTips && (
-          <p className="muted small"><Info size={13} aria-hidden /> {t('날마다 팁을 적지 않으면 급여 실행 화면에 넣은 팁 합계를 그대로 써요.', 'If you don’t enter daily tips, the tip totals on the payroll screen are used as-is.')}</p>
         )}
       </div>
     </section>

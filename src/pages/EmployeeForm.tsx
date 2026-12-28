@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, CheckCircle2, FileCheck2, FileUp, IdCard, Lock, ShieldCheck, UserRound } from 'lucide-react'
+import Help from '../components/Help'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import BreakdownBar from '../components/BreakdownBar'
@@ -414,10 +415,7 @@ export default function EmployeeForm() {
         <Link to="/employees" className="back-link">
           <ArrowLeft size={16} aria-hidden /> {t('직원 목록', 'People')}
         </Link>
-        <h1>{d.id ? t(`${name || '직원'} 정보 수정`, `Edit ${name || 'employee'}`) : t('새 직원 등록', 'New hire')}</h1>
-        <p className="lead">
-          {t(`${profile.ko} 직무를 고르면 급여 형태와 시급이 자동으로 채워집니다. W-4와 I-9 핵심 항목도 함께 받아 두세요.`, `Pick a ${profile.en.toLowerCase()} role to prefill pay. Capture the key W-4 and I-9 details as you go.`)}
-        </p>
+        <h1>{d.id ? t(`${name || '직원'} 정보 수정`, `Edit ${name || 'employee'}`) : t('새 직원 등록', 'New hire')} <Help>{t(`${profile.ko} 직무를 고르면 급여 형태와 시급이 자동으로 채워집니다. W-4와 I-9 핵심 항목도 함께 받아 두세요.`, `Pick a ${profile.en.toLowerCase()} role to prefill pay. Capture the key W-4 and I-9 details as you go.`)}</Help></h1>
       </header>
 
       <ol className="steps steps-5">

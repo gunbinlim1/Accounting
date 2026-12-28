@@ -1,4 +1,5 @@
 import { ArrowLeft, BellRing, CheckCheck, Download, Eye, MessageSquareWarning, Send, Trash2 } from 'lucide-react'
+import Help from '../components/Help'
 import ChatPanel from '../components/chat/ChatPanel'
 import { useChat } from '../components/chat/useChat'
 import { firmName } from '../lib/supabase'
@@ -153,8 +154,7 @@ function FirmChat({ companyId, dba }: { companyId: string; dba: string }) {
     <div className="page">
       <header className="page-head">
         <p className="eyebrow">{dba}</p>
-        <h1>{t('고객 채팅', 'Client chat')}</h1>
-        <p className="lead">{t('고객 질문에 AI가 먼저 답하고, 담당자 연결이 요청되면 여기서 직접 답장하세요.', 'AI answers client questions first. When a person is requested, reply here.')}</p>
+        <h1>{t('고객 채팅', 'Client chat')} <Help>{t('고객 질문에 AI가 먼저 답하고, 담당자 연결이 요청되면 여기서 직접 답장하세요.', 'AI answers client questions first. When a person is requested, reply here.')}</Help></h1>
       </header>
       <section className="card chat-card">
         <ChatPanel chat={chat} viewer="firm" firmName={firmName} />

@@ -15,10 +15,7 @@ export default function TimesheetCallout() {
     <Link to="/timesheet" className={`ts-callout${done ? ' done' : ''}`}>
       <span className="ts-callout-icon"><Clock size={22} aria-hidden /></span>
       <span className="ts-callout-body">
-        <strong>{done ? t('타임시트 입력 완료', 'Timesheets are in') : t('시급 직원 근무시간은 타임시트에서', 'Enter hourly time on the timesheet')}</strong>
-        <p>{done
-          ? t('달력에 넣은 근무시간이 급여 실행에 들어갔어요. 바꿀 날이 있으면 언제든 고칠 수 있어요.', 'Calendar hours are in payroll. You can still change any day.')
-          : t('달력에서 날마다 출근·퇴근 시각을 고르면 정규·초과근무 시간이 자동 계산돼요.', 'Pick in and out times on a calendar — regular and overtime hours are calculated for you.')}</p>
+        <strong>{done ? t('타임시트 입력 완료', 'Timesheets are in') : t('타임시트로 근무시간 입력', 'Enter hours on the timesheet')}</strong>
         <span className="ts-callout-meter">
           <span className="ts-progress-bar" aria-hidden><i style={{ width: `${(p.started / p.total) * 100}%` }} /></span>
           {t(`${p.total}명 중 ${p.started}명 입력`, `${p.started} of ${p.total} entered`)}

@@ -1,4 +1,5 @@
 import { AlertTriangle, CalendarClock, MessageCircle, Settings2 } from 'lucide-react'
+import Help from './Help'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate } from '../lib/format'
@@ -37,7 +38,7 @@ export default function PayrollSchedule({ now, onAsk, manageTo = '/schedules' }:
       <div className="schedule-head">
         <h2 id="schedule-title"><CalendarClock size={19} aria-hidden /> {t('다음 급여 일정', 'Next payroll')}</h2>
         <span className="schedule-head-right">
-          <span className="muted small">{t(`마감: 지급일 ${company.cutoffBusinessDays}영업일 전 오후 3시`, `Due ${company.cutoffBusinessDays} business days before pay day, 3 PM`)}</span>
+          <Help>{t(`처리 마감은 지급일 ${company.cutoffBusinessDays}영업일 전 오후 3시예요.`, `Submit by 3 PM, ${company.cutoffBusinessDays} business days before pay day.`)}</Help>
           <Link to={manageTo} className="btn sm"><Settings2 size={14} aria-hidden /> {t('급여 스케줄 관리·추가', 'Manage pay schedules')}</Link>
         </span>
       </div>

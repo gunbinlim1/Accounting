@@ -1,4 +1,5 @@
 import { Check, FileSignature, Lock, ShieldCheck } from 'lucide-react'
+import Help from '../components/Help'
 import { useState, type ReactNode } from 'react'
 import CompanyDocUpload from '../components/CompanyDocUpload'
 import { FeatureList, IndustryPicker } from '../components/IndustryPicker'
@@ -98,8 +99,7 @@ export default function CompanySettings() {
     <div className="page">
       <header className="page-head">
         <p className="eyebrow">{company.dba}</p>
-        <h1>{t('회사 정보', 'Company')}</h1>
-        <p className="lead">{t('회계법인이 급여를 처리하고 신고할 때 쓰는 정보예요. 바뀌면 바로 알려 주세요.', 'Your CPA uses this to process and file payroll. Keep it current.')}</p>
+        <h1>{t('회사 정보', 'Company')} <Help>{t('회계법인이 급여를 처리하고 신고할 때 쓰는 정보예요. 바뀌면 바로 알려 주세요.', 'Your CPA uses this to process and file payroll. Keep it current.')}</Help></h1>
       </header>
 
       <div className="form-layout">

@@ -18,6 +18,7 @@ import { employmentStatus } from '../lib/employment'
 import { segmentsOf } from '../lib/segments'
 import { useChecks } from '../lib/useChecks'
 import TimesheetCallout from '../components/TimesheetCallout'
+import Help from '../components/Help'
 import { usePortal } from '../portal'
 import { usePrefs } from '../prefs'
 import { useStore } from '../store'
@@ -119,13 +120,13 @@ export default function Dashboard() {
             <div className="dc-pane dc-pay">
               <span className="dc-label"><Banknote size={14} aria-hidden /> {t('지급일', 'Pay date')}</span>
               <strong className="dc-paydate">{formatDate(pay, locale, { month: 'short', day: 'numeric', weekday: 'short' })}</strong>
-              <span className="dc-meta"><span className="dc-dday">{daysLeft === 0 ? t('오늘 지급', 'Today') : `D-${daysLeft}`}</span> {t('직원에게 입금되는 날', 'Employees get paid')}</span>
+              <span className="dc-meta"><span className="dc-dday">{daysLeft === 0 ? t('오늘 지급', 'Today') : `D-${daysLeft}`}</span></span>
             </div>
           </div>
           )}
           {!editingDates && status === 'draft' && (
-            <button type="button" className="link-btn hero-edit" onClick={() => setEditingDates(true)}>
-              <CalendarCog size={15} aria-hidden /> {t('이번 회차 급여 기간·지급일 변경', 'Change this run’s pay period or pay date')}
+            <button type="button" className="btn sm ghost hero-edit" onClick={() => setEditingDates(true)}>
+              <CalendarCog size={14} aria-hidden /> {t('날짜 변경', 'Change dates')}
             </button>
           )}
           <StatusTimeline status={status} submittedAt={current.submittedAt} />
@@ -201,7 +202,7 @@ export default function Dashboard() {
           <ActivityList items={activity} limit={6} />
         </section>
         <section className="card">
-          <h2>{t('다가오는 신고 기한', 'Upcoming filing deadlines')}</h2>
+          <h2>{t('다가오는 신고 기한', 'Upcoming filing deadlines')} <Help>{t('신고와 예치는 회계법인이 처리합니다.', 'Your CPA files and deposits these.')}</Help></h2>
           <ul className="timeline">
             {upcomingDeadlines(now, 4).map((d) => (
               <li key={d.form}>
@@ -211,7 +212,6 @@ export default function Dashboard() {
               </li>
             ))}
           </ul>
-          <p className="muted small">{t('신고와 예치는 회계법인이 처리합니다.', 'Your CPA files and deposits these.')}</p>
         </section>
       </div>
     </div>

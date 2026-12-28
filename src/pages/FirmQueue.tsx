@@ -1,4 +1,5 @@
 import { ArrowRight, BellRing, Check, Search } from 'lucide-react'
+import Help from '../components/Help'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../components/RunStatus'
@@ -82,8 +83,7 @@ export default function FirmQueue() {
       <header className="page-head row between wrap">
         <div>
           <p className="eyebrow">{t('지급일', 'Pay date')} {formatDate(parseISODate(payDate), locale)}</p>
-          <h1>{t(`안녕하세요, ${session?.name}님`, `Hi, ${session?.name}`)}</h1>
-          <p className="lead">{t('이번 회차 고객사 급여 제출 현황입니다. 제출된 곳부터 검토하세요.', 'Here’s where every client stands this pay period. Start with submitted runs.')}</p>
+          <h1>{t(`안녕하세요, ${session?.name}님`, `Hi, ${session?.name}`)} <Help>{t('이번 회차 고객사 급여 제출 현황입니다. 제출된 곳부터 검토하세요.', 'Here’s where every client stands this pay period. Start with submitted runs.')}</Help></h1>
         </div>
       </header>
 

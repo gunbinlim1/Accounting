@@ -1,4 +1,5 @@
 import { ArrowLeft, CalendarPlus, Pencil, Trash2, Users } from 'lucide-react'
+import Help from '../components/Help'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FrequencyBadge from '../components/FrequencyBadge'
@@ -31,8 +32,7 @@ export default function Schedules({ backTo = '/' }: { backTo?: string }) {
     <div className="page">
       <header className="page-head">
         <Link to={backTo} className="back-link"><ArrowLeft size={16} aria-hidden /> {t('홈', 'Home')}</Link>
-        <h1>{t('급여 스케줄', 'Pay schedules')}</h1>
-        <p className="lead">{t('직원마다 급여를 받는 주기가 다르면 스케줄을 추가하고 직원을 배정하세요. 예: 시급 직원은 격주, 사무직은 매월.', 'If groups of employees are paid on different cycles, add a schedule and assign them — e.g. hourly staff biweekly, office staff monthly.')}</p>
+        <h1>{t('급여 스케줄', 'Pay schedules')} <Help>{t('직원마다 급여를 받는 주기가 다르면 스케줄을 추가하고 직원을 배정하세요. 예: 시급 직원은 격주, 사무직은 매월.', 'If groups of employees are paid on different cycles, add a schedule and assign them — e.g. hourly staff biweekly, office staff monthly.')}</Help></h1>
       </header>
 
       <section className="freq-legend card">
