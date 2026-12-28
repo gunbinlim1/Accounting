@@ -309,6 +309,10 @@ insert into public.pto_requests (company_id, employee_id, policy_id, start_date,
 select test.ok((select requested_by = 'client' and decided_at is not null from public.pto_requests), 'client records approved leave');
 update public.time_entries set time_off = '{"00000000-0000-0000-0000-0000000000c1": 8}' where employee_id = '00000000-0000-0000-0000-0000000000e1' and regular = 40;
 select test.ok((select (time_off ->> '00000000-0000-0000-0000-0000000000c1')::numeric = 8 from public.time_entries where employee_id = '00000000-0000-0000-0000-0000000000e1' and regular = 40), 'PTO hours saved on the time entry');
+-- 일별 타임시트
+update public.time_entries set daily = '{"2027-01-04": {"in": "10:00", "breakStart": "14:00", "breakEnd": "14:30", "out": "19:30", "cashTips": 70}}' where employee_id = '00000000-0000-0000-0000-0000000000e1' and regular = 40;
+select test.ok((select daily -> '2027-01-04' ->> 'out' = '19:30' from public.time_entries where employee_id = '00000000-0000-0000-0000-0000000000e1' and regular = 40), 'client saves a daily timesheet');
+select test.denied($$update public.time_entries set daily = '[]' where employee_id = '00000000-0000-0000-0000-0000000000e1' and regular = 40$$, 'daily timesheet must be an object');
 reset role;
 select test.login('00000000-0000-0000-0000-00000000000b', 'owner-b@b.example');
 set role authenticated;

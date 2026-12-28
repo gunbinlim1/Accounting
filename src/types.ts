@@ -166,6 +166,19 @@ export interface TimeEntry {
   fringes?: FringeEntry[]
   /** 이번 회차 사용한 유급 휴가 시간 {PTO 정책 ID: 시간} */
   timeOff?: Record<string, number>
+  /** 일별 타임시트 {YYYY-MM-DD: 출퇴근·휴게·팁} — 있으면 정규·OT 시간(과 팁)을 여기서 계산 */
+  daily?: Record<string, DayPunch>
+}
+
+/** 하루 근무 기록 (시각은 24시간제 'HH:MM') */
+export interface DayPunch {
+  in?: string
+  breakStart?: string
+  breakEnd?: string
+  out?: string
+  cashTips?: number
+  cardTips?: number
+  note?: string
 }
 
 export interface YtdTotals {

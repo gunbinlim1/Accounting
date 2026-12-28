@@ -1,5 +1,5 @@
 import {
-  Building2, CirclePlay, History, Inbox, Landmark, Languages, LayoutDashboard, LogOut, Moon, Palmtree, Plug, Search, SlidersHorizontal, Sun, UserPlus, Users,
+  Building2, CirclePlay, Clock, History, Inbox, Landmark, Languages, LayoutDashboard, LogOut, Moon, Palmtree, Plug, Search, SlidersHorizontal, Sun, UserPlus, Users,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
@@ -140,6 +140,7 @@ function ClientShell() {
   const nav: NavItem[] = [
     { to: '/', label: t('홈', 'Home'), icon: <LayoutDashboard size={20} />, end: true },
     { to: '/run', label: t('급여 실행', 'Run payroll'), icon: <CirclePlay size={20} /> },
+    { to: '/timesheet', label: t('타임시트', 'Timesheet'), icon: <Clock size={20} />, mobile: false },
     { to: '/employees', label: t('직원', 'People'), icon: <Users size={20} /> },
     { to: '/history', label: t('급여 내역', 'History'), icon: <History size={20} /> },
     { to: '/pto', label: t('휴가 (PTO)', 'Time off'), icon: <Palmtree size={20} />, mobile: false },

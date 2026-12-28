@@ -26,6 +26,8 @@ import { usePrefs } from '../prefs'
 import { useStore } from '../store'
 import type { Employee, TimeEntry } from '../types'
 import { compareByName, fullName } from '../lib/names'
+import { summarizeTimesheet, usesTimesheet } from '../lib/timesheet'
+import { Link } from 'react-router-dom'
 
 
 /** 표 안의 숫자 입력 — Enter/↑/↓로 같은 열의 위아래 칸으로 이동 */
@@ -181,9 +183,19 @@ export default function PayrollRun() {
       .filter((e) => !q || `${fullName(e)} ${jobLabel(e, t)}`.toLowerCase().includes(q))
   }, [active, query, t])
 
+  /** 일별 타임시트로 시간을 넣는 직원 — 정규·OT(와 팁) 칸은 타임시트에서 계산 */
+  const onSheet = (e: Employee) => e.payType !== 'salary' && usesTimesheet(time[e.id], period.start, period.end)
+  const sheetTips = (e: Employee) => onSheet(e) && summarizeTimesheet(time[e.id]?.daily, period.start, period.end).tipsEntered
+  const fromSheet = (v: number, money?: boolean) => (
+    <span className="ts-locked-val">
+      <strong>{money ? formatCurrency(v) : v}</strong>
+      <small>{t('타임시트', 'timesheet')}</small>
+    </span>
+  )
+
   const applyAll = (fn: (e: Employee) => TimeEntry | undefined) => {
     for (const e of active) {
-      if (e.payType === 'salary') continue
+      if (e.payType === 'salary' || onSheet(e)) continue
       const next = fn(e)
       if (next) setTime(e.id, next)
     }
@@ -319,12 +331,15 @@ export default function PayrollRun() {
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('직원 검색', 'Search people')} />
             </div>
             <div className="toolbar-actions">
+              <Link className="btn sm import-btn" to="/timesheet">
+                <Clock size={15} aria-hidden /> {t('일별 타임시트', 'Daily timesheet')}
+              </Link>
               <button className="btn sm import-btn" onClick={() => setImportOpen(true)}>
                 <FileSpreadsheet size={15} aria-hidden /> {t('엑셀·CSV 가져오기', 'Import Excel/CSV')}
               </button>
               <span className="muted small">{t('모두 적용:', 'Apply to all:')}</span>
               {approvedPending && <button className="chip on" onClick={applyApprovedLeave}><Palmtree size={13} aria-hidden /> {t('승인된 휴가 반영', 'Fill approved time off')}</button>}
-              {lastRun && <button className="chip" onClick={() => applyAll((e) => lastRun.time[e.id] && { ...lastRun.time[e.id], timeOff: time[e.id]?.timeOff })}>{t('지난번과 동일', 'Same as last')}</button>}
+              {lastRun && <button className="chip" onClick={() => applyAll((e) => lastRun.time[e.id] && { ...lastRun.time[e.id], daily: undefined, timeOff: time[e.id]?.timeOff })}>{t('지난번과 동일', 'Same as last')}</button>}
               <button className="chip" onClick={() => applyAll((e) => defaultTimeFor(e.role, tipsOn))}>{t('직무 기본값', 'Role defaults')}</button>
               <button className="chip" onClick={() => applyAll(() => ({ regular: 0, overtime: 0, cashTips: 0, cardTips: 0 }))}>
                 <RotateCcw size={13} aria-hidden /> {t('비우기', 'Clear')}
@@ -372,15 +387,23 @@ export default function PayrollRun() {
                               <span className="muted small">{jobLabel(e, t)}</span>
                               {e.hireDate >= period.start && <span className="tag info emp-date-tag">{t(`${md(e.hireDate)} 입사 · 첫 급여`, `Started ${md(e.hireDate)} · first check`)}</span>}
                               {e.terminationDate && e.terminationDate <= period.end && <span className="tag warn emp-date-tag">{t(`${md(e.terminationDate)} 퇴사 · 마지막 급여`, `Left ${md(e.terminationDate)} · final check`)}</span>}
+                              {!salary && (
+                                <Link className="ts-link" to={`/timesheet?emp=${e.id}`}>
+                                  <Clock size={12} aria-hidden />
+                                  {onSheet(e)
+                                    ? t(`타임시트 ${summarizeTimesheet(h.daily, period.start, period.end).daysWorked}일`, `Timesheet · ${summarizeTimesheet(h.daily, period.start, period.end).daysWorked} days`)
+                                    : t('타임시트로 입력', 'Use timesheet')}
+                                </Link>
+                              )}
                             </div>
                           </div>
                         </td>
                         <RateInputCell e={e} entry={time[e.id]} row={rows.indexOf(e)} onChange={(rate) => setTime(e.id, { rate })} onSaveDefault={() => saveRateAsDefault(e)} />
                         <td className="num" data-label={t('정규 시간', 'Regular hrs')}>
-                          <CellInput row={ri} col={0} disabled={salary} label={`${fullName(e)} ${t('정규 시간', 'regular hours')}`} value={h.regular} onChange={(v) => setTime(e.id, { regular: v })} />
+                          {onSheet(e) ? fromSheet(h.regular) : <CellInput row={ri} col={0} disabled={salary} label={`${fullName(e)} ${t('정규 시간', 'regular hours')}`} value={h.regular} onChange={(v) => setTime(e.id, { regular: v })} />}
                         </td>
                         <td className="num" data-label={t('OT 시간', 'OT hrs')}>
-                          <CellInput row={ri} col={1} disabled={salary} label={`${fullName(e)} OT`} value={h.overtime} onChange={(v) => setTime(e.id, { overtime: v })} />
+                          {onSheet(e) ? fromSheet(h.overtime) : <CellInput row={ri} col={1} disabled={salary} label={`${fullName(e)} OT`} value={h.overtime} onChange={(v) => setTime(e.id, { overtime: v })} />}
                         </td>
                         {ptoOn && <td className="num pto-cell" data-label={t('휴가(PTO) 시간', 'PTO hrs')}>
                           {ptoFor(e).length === 0 ? <span className="cell-empty">—</span> : ptoFor(e).map((p) => {
@@ -402,10 +425,10 @@ export default function PayrollRun() {
                           })}
                         </td>}
                         {tipsOn && <td className="num" data-label={t('현금 팁', 'Cash tips')}>
-                          <CellInput row={ri} col={2} money disabled={!tips} label={`${fullName(e)} ${t('현금 팁', 'cash tips')}`} value={h.cashTips} onChange={(v) => setTime(e.id, { cashTips: v })} />
+                          {sheetTips(e) ? fromSheet(h.cashTips, true) : <CellInput row={ri} col={2} money disabled={!tips} label={`${fullName(e)} ${t('현금 팁', 'cash tips')}`} value={h.cashTips} onChange={(v) => setTime(e.id, { cashTips: v })} />}
                         </td>}
                         {tipsOn && <td className="num" data-label={t('카드 팁', 'Card tips')}>
-                          <CellInput row={ri} col={3} money disabled={!tips} label={`${fullName(e)} ${t('카드 팁', 'card tips')}`} value={h.cardTips} onChange={(v) => setTime(e.id, { cardTips: v })} />
+                          {sheetTips(e) ? fromSheet(h.cardTips, true) : <CellInput row={ri} col={3} money disabled={!tips} label={`${fullName(e)} ${t('카드 팁', 'card tips')}`} value={h.cardTips} onChange={(v) => setTime(e.id, { cardTips: v })} />}
                         </td>}
                         <td className="num fringe-cell" data-label="Fringe">
                           <button type="button" className={`chip${r.fringeTotal ? ' on' : ''}`} onClick={() => setOpen(e.id)}>
@@ -439,10 +462,10 @@ export default function PayrollRun() {
                               </div>
                               {issues.length > 0 && <CheckList checks={issues} />}
                               <FringeEditor entries={h.fringes} onChange={(fringes) => setTime(e.id, { fringes })} />
-                              {!salary && (
+                              {!salary && !onSheet(e) && (
                                 <div className="chips">
                                   <button className="chip" onClick={() => setTime(e.id, defaultTimeFor(e.role, tipsOn))}>{t('직무 기본값', 'Role default')}</button>
-                                  {lastRun?.time[e.id] && <button className="chip" onClick={() => setTime(e.id, lastRun.time[e.id])}>{t('지난번과 동일', 'Same as last')}</button>}
+                                  {lastRun?.time[e.id] && <button className="chip" onClick={() => setTime(e.id, { ...lastRun.time[e.id], daily: undefined, timeOff: h.timeOff })}>{t('지난번과 동일', 'Same as last')}</button>}
                                 </div>
                               )}
                             </div>
@@ -479,7 +502,7 @@ export default function PayrollRun() {
             companyId={company.id}
             employees={employees}
             onClose={() => setImportOpen(false)}
-            onApply={(updates) => { updates.forEach((u) => setTime(u.id, u.patch)); setImportOpen(false) }}
+            onApply={(updates) => { updates.forEach((u) => setTime(u.id, 'regular' in u.patch || 'overtime' in u.patch ? { ...u.patch, daily: undefined } : u.patch)); setImportOpen(false) }}
           />
         )}
 

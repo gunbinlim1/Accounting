@@ -15,6 +15,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Schedules from './pages/Schedules'
 import Pto from './pages/Pto'
+import Timesheet from './pages/Timesheet'
 import NotFound from './pages/NotFound'
 import PayrollRun from './pages/PayrollRun'
 import Simulator from './pages/Simulator'
@@ -39,6 +40,7 @@ export default function App() {
             <Route element={<ClientLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="run" element={<PayrollRun />} />
+              <Route path="timesheet" element={<Timesheet />} />
               <Route path="payroll" element={<Navigate to="/run" replace />} />
               <Route path="employees" element={<Employees />} />
               <Route path="employees/new" element={<EmployeeForm />} />
@@ -59,6 +61,7 @@ export default function App() {
               <Route path="c/:companyId/chat" element={<FirmReview tab="chat" />} />
               <Route path="c/:companyId/schedules" element={<FirmReview tab="schedules" />} />
               <Route path="c/:companyId/pto" element={<FirmReview tab="pto" />} />
+              <Route path="c/:companyId/timesheet" element={<FirmReview tab="timesheet" />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

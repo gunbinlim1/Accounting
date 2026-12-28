@@ -3,6 +3,7 @@
  * 테이블 구조는 supabase/migrations/20261111000000_payroll_schema.sql
  */
 import type {
+  DayPunch,
   ActivityEvent, Company, CompanyDoc, CurrentRun, Employee, I9, PaymentRecord, PayrollResult, PayRun, PaySchedule, PayType, PtoAdjustment, PtoPolicy, PtoRequest, RunSnapshot, TaxDeposit, TimeEntry, W4,
 } from '../../types'
 
@@ -218,6 +219,7 @@ export interface TimeRow {
   rate: number | string | null
   fringes: TimeEntry['fringes'] | null
   time_off?: Record<string, number | string> | null
+  daily?: Record<string, DayPunch> | null
 }
 
 export const timeFromRow = (r: TimeRow): TimeEntry => ({
@@ -228,6 +230,7 @@ export const timeFromRow = (r: TimeRow): TimeEntry => ({
   ...(r.rate !== null && r.rate !== undefined ? { rate: num(r.rate) } : {}),
   ...(r.fringes && r.fringes.length ? { fringes: r.fringes } : {}),
   ...(r.time_off && Object.keys(r.time_off).length ? { timeOff: Object.fromEntries(Object.entries(r.time_off).map(([k, v]) => [k, num(v)])) } : {}),
+  ...(r.daily && Object.keys(r.daily).length ? { daily: r.daily } : {}),
 })
 
 export const timeToRow = (companyId: string, payDate: string, employeeId: string, t: TimeEntry): TimeRow => ({
@@ -241,6 +244,7 @@ export const timeToRow = (companyId: string, payDate: string, employeeId: string
   rate: t.rate ?? null,
   fringes: t.fringes ?? [],
   time_off: Object.fromEntries(Object.entries(t.timeOff ?? {}).filter(([, h]) => h > 0)),
+  daily: t.daily ?? {},
 })
 
 // ───────── pay runs
