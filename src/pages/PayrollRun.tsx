@@ -3,6 +3,7 @@ import {
 } from 'lucide-react'
 import { Fragment, useMemo, useState, type KeyboardEvent } from 'react'
 import CheckList from '../components/CheckList'
+import TimesheetCallout from '../components/TimesheetCallout'
 import { approvedHoursInPeriod, policyAppliesTo, ptoLedger } from '../lib/pto'
 import FringeEditor from '../components/FringeEditor'
 import ImportDialog from '../components/ImportDialog'
@@ -323,6 +324,7 @@ export default function PayrollRun() {
       <div className="page run-page">
         {header}
         {firmNote}
+        <TimesheetCallout />
 
         <section className="card table-card">
           <div className="table-toolbar">
@@ -331,7 +333,7 @@ export default function PayrollRun() {
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('직원 검색', 'Search people')} />
             </div>
             <div className="toolbar-actions">
-              <Link className="btn sm import-btn" to="/timesheet">
+              <Link className="btn sm primary" to="/timesheet">
                 <Clock size={15} aria-hidden /> {t('일별 타임시트', 'Daily timesheet')}
               </Link>
               <button className="btn sm import-btn" onClick={() => setImportOpen(true)}>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DayPunch } from '../types'
 import {
-  clockMinutes, dayHours, dayProblem, excelClock, matchEmployee, parseTimesheetTemplate, periodDays, summarizeTimesheet, timesheetPatch, usesTimesheet,
+  clockMinutes, clockOptions, dayHours, timesheetProgress, dayProblem, excelClock, matchEmployee, parseTimesheetTemplate, periodDays, summarizeTimesheet, timesheetPatch, usesTimesheet,
 } from './timesheet'
 
 // 엑셀 양식의 예시 직원 (Jane Doe) — 기간 2026-12-27(일) ~ 2027-01-09(토)
@@ -34,6 +34,9 @@ describe('timesheet', () => {
     expect(dayHours({ in: '09:00', out: '17:20' })).toBe(8.33)
     expect(dayHours({ in: '09:00' })).toBe(0)
     expect(dayHours({ in: '09:00', breakStart: '12:00', out: '17:00' })).toBe(8) // 휴게 끝 없으면 안 뺌
+    expect(dayHours({ in: '09:00', out: '17:30', breakMinutes: 30 })).toBe(8) // 휴게 길이로 고른 경우
+    expect(dayHours({ in: '09:00', out: '17:30', breakMinutes: 30, breakStart: '12:00', breakEnd: '13:00' })).toBe(7.5) // 시각이 있으면 시각 우선
+    expect(dayProblem({ in: '09:00', out: '09:30', breakMinutes: 60 })).toBe('break_too_long')
   })
 
   it('flags incomplete days', () => {
@@ -82,6 +85,17 @@ describe('timesheet', () => {
     expect('cashTips' in noTips).toBe(false)
     expect(usesTimesheet({ regular: 0, overtime: 0, cashTips: 0, cardTips: 0, daily: { '2026-12-28': lunch } }, START, END)).toBe(true)
     expect(usesTimesheet({ regular: 8, overtime: 0, cashTips: 0, cardTips: 0 }, START, END)).toBe(false)
+  })
+
+  it('lists clock choices and counts progress', () => {
+    const opts = clockOptions()
+    expect(opts).toHaveLength(96)
+    expect(opts[0]).toBe('00:00')
+    expect(opts).toContain('13:45')
+    expect(clockOptions('10:07')).toContain('10:07')
+    const people = [{ id: 'a', payType: 'hourly' }, { id: 'b', payType: 'tipped' }, { id: 'c', payType: 'salary' }]
+    const p = timesheetProgress(people, { a: { regular: 0, overtime: 0, cashTips: 0, cardTips: 0, daily: { '2026-12-28': { in: '09:00' } } } }, START, END)
+    expect(p).toEqual({ total: 2, started: 1, problems: 1 })
   })
 
   it('reads Excel time cells', () => {

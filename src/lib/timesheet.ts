@@ -3,7 +3,7 @@
  *
  * 회계법인 엑셀 양식(Biweekly Timesheet Template)과 같은 규칙:
  * - 하루 근무 = (퇴근 − 출근) − (휴게 끝 − 휴게 시작), 자정을 넘기면 다음 날로 봄, 소수 둘째 자리 반올림
- * - 휴게는 시작·끝이 둘 다 있을 때만 뺌 (무급 휴게)
+ * - 휴게는 시작·끝이 둘 다 있을 때 그 사이를, 없으면 고른 휴게 길이(breakMinutes)를 뺌 (무급 휴게)
  * - 초과근무는 주(週) 단위: 급여 기간 첫날부터 7일씩 끊어 주 40시간 넘는 부분 (FLSA)
  */
 import { payrollConfig as cfg } from '../config/payrollConfig'
@@ -24,13 +24,42 @@ export function clockMinutes(v: string | undefined): number | null {
 
 const span = (from: number, to: number) => (to - from + 1440) % 1440
 
+/** 무급 휴게(분): 시작·끝 시각이 둘 다 있으면 그 사이, 아니면 고른 길이 */
+export function breakOf(p: DayPunch | undefined): number {
+  const bs = clockMinutes(p?.breakStart), be = clockMinutes(p?.breakEnd)
+  if (bs !== null && be !== null) return span(bs, be)
+  return bs === null && be === null ? Math.max(0, p?.breakMinutes ?? 0) : 0
+}
+
 /** 하루 근무 시간 (출근·퇴근 둘 다 있어야 계산) */
 export function dayHours(p: DayPunch | undefined): number {
   const a = clockMinutes(p?.in), b = clockMinutes(p?.out)
   if (a === null || b === null) return 0
-  const bs = clockMinutes(p?.breakStart), be = clockMinutes(p?.breakEnd)
-  const brk = bs !== null && be !== null ? span(bs, be) : 0
-  return Math.max(0, round2((span(a, b) - brk) / 60))
+  return Math.max(0, round2((span(a, b) - breakOf(p)) / 60))
+}
+
+/** 시각 고르기 목록: 15분 간격 + 목록에 없는 기존 값 */
+export function clockOptions(current?: string, step = 15): string[] {
+  const out: string[] = []
+  for (let m = 0; m < 1440; m += step) out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
+  if (current && clockMinutes(current) !== null && !out.includes(current)) out.push(current)
+  return out.sort()
+}
+
+/** 휴게 길이 고르기 목록(분) */
+export const BREAK_CHOICES = [0, 15, 30, 45, 60, 90, 120] as const
+
+/** 시급·팁 직원 중 이번 기간 타임시트를 입력한 사람 수 (연봉 직원은 타임시트가 필요 없음) */
+export function timesheetProgress(
+  employees: { id: string; payType: string }[], time: Record<string, TimeEntry | undefined>, start: string, end: string,
+): { total: number; started: number; problems: number } {
+  const hourly = employees.filter((e) => e.payType !== 'salary')
+  let started = 0, problems = 0
+  for (const e of hourly) {
+    if (usesTimesheet(time[e.id], start, end)) started++
+    if (summarizeTimesheet(time[e.id]?.daily, start, end).problems.length) problems++
+  }
+  return { total: hourly.length, started, problems }
 }
 
 /** 입력이 덜 된 날: 출근·퇴근 중 하나만, 휴게 시작·끝 중 하나만, 휴게가 근무보다 김 */
@@ -41,12 +70,12 @@ export function dayProblem(p: DayPunch | undefined): 'missing_out' | 'missing_in
   if (a !== null && b === null) return 'missing_out'
   if (a === null && b !== null) return 'missing_in'
   if ((bs === null) !== (be === null)) return 'break_incomplete'
-  if (a !== null && b !== null && bs !== null && be !== null && span(bs, be) > span(a, b)) return 'break_too_long'
+  if (a !== null && b !== null && breakOf(p) >= span(a, b) && breakOf(p) > 0) return 'break_too_long'
   return null
 }
 
 export const dayHasEntry = (p: DayPunch | undefined) =>
-  !!p && !!(p.in || p.out || p.breakStart || p.breakEnd || (p.cashTips ?? 0) > 0 || (p.cardTips ?? 0) > 0 || p.note?.trim())
+  !!p && !!(p.in || p.out || p.breakStart || p.breakEnd || (p.breakMinutes ?? 0) > 0 || (p.cashTips ?? 0) > 0 || (p.cardTips ?? 0) > 0 || p.note?.trim())
 
 /** 급여 기간의 날짜 목록 */
 export function periodDays(start: string, end: string): string[] {

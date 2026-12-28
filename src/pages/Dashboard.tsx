@@ -17,6 +17,7 @@ import { daysBetween, frequencyLabel, parseISODate, toISODate, upcomingDeadlines
 import { employmentStatus } from '../lib/employment'
 import { segmentsOf } from '../lib/segments'
 import { useChecks } from '../lib/useChecks'
+import TimesheetCallout from '../components/TimesheetCallout'
 import { usePortal } from '../portal'
 import { usePrefs } from '../prefs'
 import { useStore } from '../store'
@@ -143,6 +144,8 @@ export default function Dashboard() {
           <Link to="/run" className="btn primary lg">{cta.text} <ArrowRight size={18} aria-hidden /></Link>
         </div>
       </section>
+
+      <TimesheetCallout />
 
       <PayrollSchedule now={now} onAsk={openChat} />
 

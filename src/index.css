@@ -1682,70 +1682,114 @@ section.pto-form { margin-bottom: 1rem; border: 2px solid var(--accent-soft); }
 .terminate-box input { padding: 0.4rem 0.5rem; border-radius: 8px; border: 1px solid var(--border); font: inherit; background: var(--surface); color: inherit; }
 
 /* ───────── 타임시트 ───────── */
-.timesheet-page .page-head .run-meta { margin-top: 0.6rem; }
-.ts-layout { display: grid; grid-template-columns: 205px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-.ts-people { padding: 0.6rem; position: sticky; top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.ts-people .search.compact { flex: none; min-width: 0; margin: 0.2rem; }
-.ts-people ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.ts-people li button {
-  width: 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.6rem; border: 0; border-radius: 10px;
-  background: none; text-align: left; color: inherit;
+.ts-import table select { max-width: 100%; }
+.ts-import-actions { justify-content: flex-end; }
+.ts-link { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--accent); text-decoration: none; margin-top: 0.15rem; }
+.ts-link:hover { text-decoration: underline; }
+.ts-locked-val { display: inline-flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.ts-locked-val small { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+
+/* 맨 위: 강조된 머리 카드 + 입력 진행 */
+.ts-hero {
+  display: flex; gap: 1.25rem; justify-content: space-between; align-items: stretch; flex-wrap: wrap;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 85%, var(--surface)) 0%, var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
 }
-.ts-people li button:hover { background: var(--surface-2); }
-.ts-people li button.on { background: var(--accent-soft); }
-.ts-people li button.on strong { color: var(--accent); }
+.ts-hero-main { display: flex; gap: 1rem; align-items: flex-start; flex: 1 1 420px; min-width: 0; }
+.ts-hero-main h1 { margin: 0; display: flex; align-items: center; gap: 0.6rem; }
+.ts-hero-main .lead { margin: 0.35rem 0 0.6rem; max-width: 60ch; }
+.ts-hero-icon { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent); }
+.ts-hero-side { display: flex; flex-direction: column; gap: 0.75rem; justify-content: space-between; min-width: 230px; }
+.ts-progress { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.75rem 0.9rem; display: grid; gap: 0.3rem; }
+.ts-progress-num { font-size: 0.95rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ts-progress-num strong { font-size: 1.6rem; color: var(--text); }
+.ts-progress-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+.ts-progress-bar { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.ts-progress-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.3s ease; }
+.ts-progress.done .ts-progress-bar i { background: var(--good); }
+.ts-progress.done .ts-progress-label { color: var(--good); }
+.ts-progress-warn { font-size: 0.78rem; color: var(--warn); font-weight: 600; display: inline-flex; gap: 0.3rem; align-items: center; }
+.ts-hero-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.ts-hero-actions .btn { flex: 1; justify-content: center; }
+
+/* 직원 고르기 */
+.ts-people-strip { display: flex; gap: 0.6rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.4rem; scrollbar-width: thin; }
+.ts-person-card {
+  flex: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; min-width: 210px;
+  border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); text-align: left; color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ts-person-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ts-person-card.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .ts-person { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.ts-person strong { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ts-person-hours { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
-.ts-ot { font-size: 0.72rem; font-weight: 650; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 0 0.4rem; }
-.ts-salaried { padding: 0.4rem 0.6rem 0.2rem; border-top: 1px solid var(--border); margin: 0; }
+.ts-person strong { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-person small { color: var(--muted); font-size: 0.78rem; }
+.ts-person-state { font-size: 0.75rem; font-weight: 650; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.ts-person-state.ok { background: var(--good-soft); color: var(--good); }
+.ts-person-state.warn { background: var(--warn-soft); color: var(--warn); }
+.ts-ot { font-size: 0.72rem; font-weight: 650; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 0 0.45rem; }
+
 .ts-sheet { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.ts-emp { display: flex; flex-direction: column; gap: 0.9rem; }
-.ts-emp-main { display: flex; align-items: center; gap: 0.8rem; }
-.ts-emp-main h2 { margin: 0; font-size: 1.15rem; }
-.ts-emp-main p { margin: 0; font-size: 0.88rem; }
-.ts-emp-main .btn { margin-left: auto; }
-.ts-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem 1rem; margin: 0; padding-top: 0.8rem; border-top: 1px solid var(--border); }
-.ts-facts dt { font-size: 0.75rem; color: var(--muted); }
-.ts-facts dd { margin: 0.1rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 0.35rem; }
-.ts-week { padding: 0; overflow: hidden; }
-.ts-week-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0.85rem 1rem 0.6rem; }
-.ts-week-head h3 { margin: 0; font-size: 0.98rem; }
-.ts-week-head h3 .muted { font-weight: 500; font-size: 0.85rem; margin-left: 0.35rem; }
-.ts-week-total { font-weight: 700; font-variant-numeric: tabular-nums; display: inline-flex; gap: 0.4rem; align-items: center; }
-.ts-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-.ts-table th { text-align: left; font-size: 0.74rem; font-weight: 600; color: var(--muted); padding: 0.45rem 0.5rem; background: var(--surface-2); white-space: nowrap; }
-.ts-table th.num, .ts-table td.num { text-align: right; }
-.ts-table td { padding: 0.3rem 0.5rem; border-top: 1px solid var(--border); vertical-align: middle; }
-.ts-table tr.weekend td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
-.ts-table tr.off td { opacity: 0.55; }
-.ts-table tr.problem td { background: color-mix(in srgb, var(--warn-soft) 55%, transparent); }
-.ts-day { white-space: nowrap; }
-.ts-day strong { display: inline-block; width: 2.2em; }
-.ts-day .muted { font-size: 0.82rem; }
-.ts-day .tag { margin-left: 0.35rem; }
-.ts-time input, .ts-note input {
-  width: 100%; min-width: 0; padding: 0.3rem 0.3rem; border: 1px solid var(--border); border-radius: 8px;
-  background: var(--surface); color: inherit; font: inherit; font-size: 0.82rem; font-variant-numeric: tabular-nums;
+.ts-emp { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.9rem 1.1rem; }
+.ts-emp-name h2 { margin: 0; font-size: 1.1rem; }
+.ts-emp-name p { margin: 0; font-size: 0.85rem; }
+.ts-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0 0 0 auto; }
+.ts-facts dt { font-size: 0.72rem; color: var(--muted); }
+.ts-facts dd { margin: 0.05rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 0.35rem; }
+
+/* 시각 드롭다운 */
+.ts-select {
+  width: 100%; min-width: 0; padding: 0.3rem 1.3rem 0.3rem 0.45rem; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 0.45rem center;
+  appearance: none; color: var(--muted); font: inherit; font-size: 0.82rem; font-variant-numeric: tabular-nums; cursor: pointer;
 }
-.ts-time input { width: 5.6rem; }
-.ts-flag { margin-left: 0.25rem; vertical-align: -2px; display: inline-flex; }
-.ts-time input::-webkit-calendar-picker-indicator { margin-left: 0; padding: 0; width: 12px; opacity: 0.5; }
-.ts-note input { min-width: 4.5rem; }
-.ts-table .cell-input { width: 4.9rem; min-width: 0; }
-.ts-table .cell-input input { width: 100%; min-width: 0; }
-.ts-tools .icon-only { width: 26px; height: 26px; }
-.ts-table td { padding: 0.3rem 0.3rem; }
-.ts-table th { padding: 0.45rem 0.3rem; }
-.ts-table td:first-child, .ts-table th:first-child { padding-left: 0.9rem; }
-.ts-time input:focus, .ts-note input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
-.ts-time input:disabled, .ts-note input:disabled { background: transparent; border-color: transparent; }
-.ts-hours { white-space: nowrap; }
-.ts-hours strong { font-variant-numeric: tabular-nums; }
-.ts-hours small { display: block; font-size: 0.72rem; white-space: normal; max-width: 9rem; margin-left: auto; }
-.ts-tools { white-space: nowrap; width: 1%; }
-.ts-tools .icon-only { width: 28px; height: 28px; color: var(--muted); }
-.ts-table tfoot td { background: var(--surface-2); font-weight: 650; font-variant-numeric: tabular-nums; padding: 0.55rem 0.5rem; }
+.ts-select.set { color: var(--text); font-weight: 600; }
+.ts-select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.ts-select:disabled { cursor: default; background-image: none; background-color: transparent; border-color: transparent; padding-right: 0.45rem; }
+
+.ts-quickfill { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; padding: 0.75rem 1rem; background: var(--surface-2); border-style: dashed; }
+.ts-qf-title { font-weight: 650; display: inline-flex; gap: 0.4rem; align-items: center; margin-right: 0.2rem; }
+.ts-quickfill label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--text-2); }
+.ts-quickfill .ts-select { width: 7.4rem; }
+
+/* 달력 */
+.ts-calendar { padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.ts-cal-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 92px; gap: 0.45rem; }
+.ts-cal-head span { font-size: 0.75rem; font-weight: 650; color: var(--muted); text-align: center; padding: 0.2rem 0; }
+.ts-cell {
+  border: 1px solid var(--border); border-radius: 12px; padding: 0.45rem; background: var(--surface);
+  display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ts-cell:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ts-cell.weekend { background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
+.ts-cell.worked { border-color: color-mix(in srgb, var(--good) 45%, var(--border)); background: color-mix(in srgb, var(--good-soft) 40%, var(--surface)); }
+.ts-cell.problem { border-color: color-mix(in srgb, var(--warn) 55%, var(--border)); background: color-mix(in srgb, var(--warn-soft) 55%, var(--surface)); }
+.ts-cell.off { background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, var(--surface) 6px 12px); }
+.ts-cell.today .ts-date { color: var(--accent); }
+.ts-cell.pad { border-style: dashed; background: transparent; }
+.ts-cell-head { display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; min-height: 1.4rem; }
+.ts-date { font-weight: 700; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.ts-date small { display: none; font-weight: 600; color: var(--muted); }
+.ts-chip { font-size: 0.75rem; font-weight: 700; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--good); color: #fff; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; }
+.ts-chip.warn { background: var(--warn); }
+.ts-field { display: flex; flex-direction: column; gap: 0.1rem; }
+.ts-field > span:first-child { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+.ts-money { display: flex; align-items: center; gap: 0.2rem; border: 1px solid var(--border); border-radius: 8px; padding: 0 0.4rem; background: var(--surface); font-size: 0.8rem; color: var(--muted); }
+.ts-money input { width: 100%; min-width: 0; border: 0; background: none; padding: 0.28rem 0; font: inherit; color: var(--text); font-variant-numeric: tabular-nums; }
+.ts-money input:focus { outline: none; }
+.ts-money:focus-within { border-color: var(--accent); }
+.ts-note { width: 100%; min-width: 0; border: 1px solid transparent; border-radius: 8px; padding: 0.25rem 0.4rem; background: transparent; font: inherit; font-size: 0.78rem; color: inherit; }
+.ts-note:hover, .ts-note:focus { border-color: var(--border); background: var(--surface); outline: none; }
+.ts-cell-empty { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: 0.78rem; font-weight: 600; min-height: 4rem; }
+.ts-cell-problem { color: var(--warn); font-size: 0.7rem; font-weight: 600; line-height: 1.25; }
+.ts-cell-tools { display: flex; gap: 0.25rem; margin-top: auto; }
+.ts-cell-tools button { border: 0; background: none; color: var(--muted); font-size: 0.7rem; display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.25rem; border-radius: 6px; }
+.ts-cell-tools button:hover { background: var(--surface-2); color: var(--accent); }
+.ts-cell-tools button:last-child:not(:first-child) { margin-left: auto; }
+.ts-week-sum { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.15rem; border-radius: 12px; background: var(--surface-2); text-align: center; font-variant-numeric: tabular-nums; padding: 0.4rem; }
+.ts-week-sum strong { font-size: 1.3rem; }
+.ts-week-sum.hot { background: var(--warn-soft); }
+
 .ts-summary h3 { margin: 0 0 0.75rem; font-size: 0.98rem; }
 .ts-sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.6rem; margin: 0 0 0.75rem; }
 .ts-sum-grid > div { background: var(--surface-2); border-radius: 12px; padding: 0.6rem 0.75rem; }
@@ -1759,28 +1803,42 @@ section.pto-form { margin-bottom: 1rem; border: 2px solid var(--accent-soft); }
 .ts-summary p svg { flex: none; margin-top: 0.2rem; }
 .ts-problems { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; color: var(--warn); font-size: 0.86rem; }
 .ts-problems li { display: flex; align-items: center; gap: 0.35rem; }
-.ts-import table select { max-width: 100%; }
-.ts-import-actions { justify-content: flex-end; }
-.ts-link { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--accent); text-decoration: none; margin-top: 0.15rem; }
-.ts-link:hover { text-decoration: underline; }
-.ts-locked-val { display: inline-flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
-.ts-locked-val small { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
-@media (max-width: 900px) {
-  .ts-layout { grid-template-columns: 1fr; }
-  .ts-people { position: static; }
-  .ts-people ul { flex-direction: row; overflow-x: auto; }
-  .ts-people li button { white-space: nowrap; }
-  .ts-person-hours { display: none; }
+
+/* 홈·급여 실행의 타임시트 안내 카드 */
+.ts-callout {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: 16px; text-decoration: none; color: inherit;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: linear-gradient(120deg, var(--accent-soft), var(--surface) 75%);
+  transition: box-shadow 0.15s, transform 0.15s;
 }
-@media (max-width: 640px) {
-  .ts-table thead { display: none; }
-  .ts-table, .ts-table tbody, .ts-table tr, .ts-table td { display: block; }
-  .ts-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.6rem; padding: 0.7rem 0.8rem; border-top: 1px solid var(--border); }
-  .ts-table td { border: 0; padding: 0; }
-  .ts-table td.ts-day, .ts-table td.ts-note, .ts-table td.ts-hours { grid-column: 1 / -1; }
-  .ts-table td[data-label]:not(.ts-day)::before { content: attr(data-label); display: block; font-size: 0.7rem; color: var(--muted); }
-  .ts-table td.num { text-align: left; }
-  .ts-hours small { margin-left: 0; }
-  .ts-table tfoot tr { display: block; }
-  .ts-table tfoot td:not(:first-child) { display: none; }
+.ts-callout:hover { box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 18%, transparent); transform: translateY(-1px); }
+.ts-callout-icon { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.ts-callout-body { flex: 1; min-width: 0; display: grid; gap: 0.3rem; }
+.ts-callout-body strong { font-size: 1rem; }
+.ts-callout-body p { margin: 0; font-size: 0.86rem; color: var(--text-2); }
+.ts-callout-meter { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ts-callout-meter .ts-progress-bar { flex: 0 1 200px; }
+.ts-callout.done .ts-progress-bar i { background: var(--good); }
+.ts-callout .btn { flex: none; }
+.nav-badge { margin-left: auto; min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 700; display: inline-grid; place-items: center; }
+
+@media (max-width: 1180px) {
+  .ts-cal-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .ts-week-sum { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 0.75rem; padding: 0.45rem 0.8rem; }
+  .ts-week-sum strong { font-size: 1.05rem; }
+  .ts-cal-head span:last-child { display: none; }
+}
+@media (max-width: 860px) {
+  .ts-cal-row { grid-template-columns: 1fr 1fr; }
+  .ts-cal-head { display: none; }
+  .ts-date small { display: inline; }
+  .ts-cell.pad { display: none; }
+  .ts-facts { margin-left: 0; }
+  .ts-callout { flex-wrap: wrap; }
+  .ts-callout-body { flex: 1 1 200px; }
+  .ts-callout .btn { width: 100%; justify-content: center; }
+  .ts-hero-side { min-width: 0; flex: 1 1 100%; }
+}
+@media (max-width: 520px) {
+  .ts-cal-row { grid-template-columns: 1fr; }
 }

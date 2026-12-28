@@ -175,6 +175,8 @@ export interface DayPunch {
   in?: string
   breakStart?: string
   breakEnd?: string
+  /** 휴게 시간(분) — 시작·끝 시각 대신 길이로 고른 경우 (시작·끝이 있으면 그쪽 우선) */
+  breakMinutes?: number
   out?: string
   cashTips?: number
   cardTips?: number
