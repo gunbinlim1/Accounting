@@ -1,5 +1,6 @@
 import { ChevronDown, HandCoins, Info, OctagonAlert, TriangleAlert } from 'lucide-react'
 import Help from './Help'
+import EmpName from './EmpName'
 import { Fragment, useState } from 'react'
 import { periodsPerYear } from '../config/payrollConfig'
 import type { Check } from '../lib/checks'
@@ -102,7 +103,7 @@ export default function PayrollReview({ view, checks, payDate }: { view: RunView
           <table className="run-table review">
             <thead>
               <tr>
-                <th>{t('직원', 'Employee')}</th>
+                <th>{t('직원 (성, 이름)', 'Employee (Last, First)')}</th>
                 <th className="num">{t('급여 기준', 'Pay rate')}</th>
                 <th className="num">{t('총급여', 'Gross')}</th>
                 <th className="num">{t('직원 세금', 'Employee taxes')}</th>
@@ -123,7 +124,7 @@ export default function PayrollReview({ view, checks, payDate }: { view: RunView
                         <div className="emp-cell">
                           <span className="avatar sm">{initials(fullName(e))}</span>
                           <div>
-                            <strong>{fullName(e)}</strong>
+                            <strong><EmpName e={e} /></strong>
                             <span className="muted small">{jobLabel(e, t)}</span>
                           </div>
                         </div>

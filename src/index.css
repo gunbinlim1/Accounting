@@ -2007,3 +2007,30 @@ button.ts-link.on { background: var(--accent); color: var(--accent-ink); }
 .ts-applied b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; padding-left: 0.75rem; border-left: 1px solid color-mix(in srgb, var(--good) 30%, transparent); }
 .ts-applied b.ot { color: var(--warn); }
 @media (prefers-reduced-motion: reduce) { .ts-synced, .ts-applied { animation: none; } }
+
+/* 급여 실행 표: 머리글 또렷하게 + 옅은 테두리로 칸 구분 (2026-12-29 사용자 요청) */
+.run-page .table-card { --run-line: color-mix(in srgb, var(--border) 55%, #c4cad4); border: 1px solid var(--run-line); overflow: hidden; }
+.run-page .table-toolbar { border-bottom: 1px solid var(--run-line); }
+.run-page .run-table { border-collapse: separate; border-spacing: 0; }
+.run-page .run-table thead th {
+  font-size: 0.8rem; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--text-2);
+  background: var(--surface-2); padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--run-line); white-space: nowrap;
+}
+.run-page .run-table thead th + th, .run-page .run-table tbody tr:not(.detail-row) > td + td, .run-page .run-table tfoot td + td { border-left: 1px solid color-mix(in srgb, var(--run-line) 60%, transparent); }
+.run-page .run-table th.num, .run-page .run-table td.num { text-align: center; }
+.run-page .run-table th:nth-last-child(2), .run-page .run-table td.gross-cell, .run-page .run-table tfoot td:nth-last-child(2) { text-align: right; }
+.run-page .run-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--run-line); }
+.run-page .run-table td.expand-cell { width: 1%; }
+.run-page .run-table tfoot td { border-top: 1px solid var(--run-line); border-bottom: 0; font-size: 0.92rem; }
+.run-page .run-table .cell-input, .run-page .run-table .ts-synced { margin: 0 auto; }
+.run-page .run-table .rate-cell { text-align: center; }
+.run-page .run-table .rate-edit { margin: 0 auto; }
+.run-page .run-table .pto-in { align-items: center; }
+.run-page .run-head .run-meta { margin-top: 0.4rem; }
+/* 직원 이름: 성 굵게 + 이름 — 잘 보이게 */
+.emp-name { font-size: 0.98rem; letter-spacing: -0.01em; color: var(--text); }
+.emp-last { font-weight: 750; }
+.emp-comma { color: var(--muted); font-weight: 600; }
+.emp-first { font-weight: 500; color: var(--text-2); }
+.run-page .run-table .emp-cell strong { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ts-chip-btn .emp-name { font-size: 0.86rem; }

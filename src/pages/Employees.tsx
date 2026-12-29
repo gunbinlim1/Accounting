@@ -1,4 +1,5 @@
 import { ArrowDownUp, ChevronRight, MoreHorizontal, Pencil, Plus, Search, SlidersHorizontal, UserCheck, UserX } from 'lucide-react'
+import EmpName from '../components/EmpName'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { periodsPerYear } from '../config/payrollConfig'
@@ -164,7 +165,7 @@ export default function Employees() {
                     <span className="plist-person">
                       <span className="avatar" style={{ background: `hsl(${hue} 70% 92%)`, color: `hsl(${hue} 45% 32%)` }}>{initials(fullName(e))}</span>
                       <span className="plist-name">
-                        <strong>{fullName(e)}<EmploymentTag e={e} today={todayIso} />{multi && <> <FrequencyBadge frequency={e.payFrequency ?? 'biweekly'} name={scheduleOf(e, schedules)?.name || undefined} size="sm" /></>}</strong>
+                        <strong><EmpName e={e} /><EmploymentTag e={e} today={todayIso} />{multi && <> <FrequencyBadge frequency={e.payFrequency ?? 'biweekly'} name={scheduleOf(e, schedules)?.name || undefined} size="sm" /></>}</strong>
                         <small title={`${t('입사', 'Hired')} ${formatDate(new Date(e.hireDate + 'T00:00'), locale, { year: 'numeric', month: 'short', day: 'numeric' })} · SSN ${maskSsn(e.ssnLast4)}`}>
                           {jobLabel(e, t)}{e.hireDate <= todayIso && <> · {tenureLabel(tenureMonths(e, todayIso), t)}</>}
                         </small>

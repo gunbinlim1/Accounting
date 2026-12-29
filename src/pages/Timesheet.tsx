@@ -1,4 +1,5 @@
 import { CalendarDays } from 'lucide-react'
+import EmpName from '../components/EmpName'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Help from '../components/Help'
@@ -6,7 +7,7 @@ import RunSwitcher from '../components/RunSwitcher'
 import { StatusBadge } from '../components/RunStatus'
 import TimesheetPanel from '../components/TimesheetPanel'
 import { formatIso } from '../lib/format'
-import { compareByName, fullName } from '../lib/names'
+import { compareByName } from '../lib/names'
 import { summarizeTimesheet, timesheetProgress, usesTimesheet } from '../lib/timesheet'
 import { usePrefs } from '../prefs'
 import { useStore } from '../store'
@@ -48,7 +49,7 @@ export default function Timesheet() {
               return (
                 <button key={e.id} type="button" className={`ts-chip-btn ${state}${e.id === selected?.id ? ' on' : ''}`} aria-current={e.id === selected?.id}
                   onClick={() => setParams((p) => { p.set('emp', e.id); return p }, { replace: true })}>
-                  <i aria-hidden />{fullName(e)}{s.hours > 0 && <small>{s.hours}h</small>}
+                  <i aria-hidden /><EmpName e={e} />{s.hours > 0 && <small>{s.hours}h</small>}
                 </button>
               )
             })}

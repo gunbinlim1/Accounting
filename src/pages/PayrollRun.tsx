@@ -4,6 +4,7 @@ import {
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import CheckList from '../components/CheckList'
 import Help from '../components/Help'
+import EmpName from '../components/EmpName'
 import TimesheetPanel from '../components/TimesheetPanel'
 import { approvedHoursInPeriod, policyAppliesTo, ptoLedger } from '../lib/pto'
 import FringeEditor from '../components/FringeEditor'
@@ -19,7 +20,7 @@ import type { Check as CheckItem } from '../lib/checks'
 import { formatCurrency, formatCurrencyWhole, formatDate, formatIso, initials } from '../lib/format'
 import { jobLabel } from '../lib/labels'
 import { baseRateForEntry, effectiveEmployee, sumResults, tippedOvertimeRate } from '../lib/payroll'
-import { cashOutOf, timeLeft } from '../lib/runStatus'
+import { cashOutOf } from '../lib/runStatus'
 import { parseISODate } from '../lib/schedule'
 import { useChecks } from '../lib/useChecks'
 import { usePortal } from '../portal'
@@ -116,7 +117,7 @@ export default function PayrollRun() {
   const { t, lang, locale } = usePrefs()
   const { session } = usePortal()
   const store = useStore()
-  const { employees, runEmployees, time, setTime, results, payDate, lastRun, upsertEmployee, status, locked, current, deadline, view, company, period, openRun, pto, runs } = store
+  const { employees, runEmployees, time, setTime, results, payDate, lastRun, upsertEmployee, status, locked, current, view, company, period, openRun, pto, runs } = store
   const checks = useChecks()
   const [step, setStep] = useState<1 | 2>(1)
   const [bulkOpen, setBulkOpen] = useState(false)
@@ -139,7 +140,6 @@ export default function PayrollRun() {
   const active = runEmployees
   const pay = parseISODate(payDate)
   const md = (iso: string) => formatDate(parseISODate(iso), locale, { month: 'short', day: 'numeric' })
-  const due = timeLeft(deadline, now, t)
   const totals = sumResults(results)
   const blocking = checks.filter((c) => c.severity === 'critical').length
   const resultOf = (id: string) => results.find((r) => r.employeeId === id)!
@@ -212,14 +212,10 @@ export default function PayrollRun() {
         <h1>{t('급여 실행', 'Run payroll')} <StatusBadge status={status} /></h1>
         <RunSwitcher />
         <div className="run-meta">
-          {openRun.schedules.map(({ schedule: sc }) => <FrequencyBadge key={sc.id} frequency={sc.frequency} name={sc.name || undefined} size="sm" />)}
-          <span title={t('급여 기간', 'Pay period')}><CalendarDays size={15} aria-hidden /> <strong>{formatIso(period.start)} – {formatIso(period.end)}</strong></span>
-          <span>{t('지급', 'Pay')} <strong>{formatDate(pay, locale, { month: 'short', day: 'numeric', weekday: 'short' })}</strong></span>
-          {!locked && (
-            <span className={`run-due${due.overdue || due.urgent ? ' urgent' : ''}`} title={formatDate(deadline, locale, { month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })}>
-              <Clock size={15} aria-hidden /> {t('마감', 'Due')} <strong>{formatDate(deadline, locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</strong> <em>{due.text}</em>
-            </span>
-          )}
+          {/* 회차가 여러 개면 위 회차 카드에 주기·지급일이 이미 있으므로 급여 기간만 */}
+          {store.openRuns.length < 2 && openRun.schedules.map(({ schedule: sc }) => <FrequencyBadge key={sc.id} frequency={sc.frequency} name={sc.name || undefined} size="sm" />)}
+          <span><CalendarDays size={15} aria-hidden /> {t('급여 기간', 'Pay period')} <strong>{formatIso(period.start)} – {formatIso(period.end)}</strong></span>
+          {store.openRuns.length < 2 && <span>{t('지급일', 'Pay date')} <strong>{formatDate(pay, locale, { month: 'short', day: 'numeric', weekday: 'short' })}</strong></span>}
         </div>
       </div>
       {!locked && (
@@ -357,7 +353,7 @@ export default function PayrollRun() {
             <table className="run-table">
               <thead>
                 <tr>
-                  <th>{t('직원', 'Employee')}</th>
+                  <th>{t('직원 (성, 이름)', 'Employee (Last, First)')}</th>
                   <th className="num">{t('시급 / 회당 급여', 'Rate / per check')}</th>
                   <th className="num">{t('정규 시간', 'Regular hrs')}</th>
                   <th className="num">{t('OT 시간', 'OT hrs')}</th>
@@ -386,7 +382,7 @@ export default function PayrollRun() {
                             <span className="avatar sm">{initials(fullName(e))}</span>
                             <div>
                               <strong>
-                                {fullName(e)}
+                                <EmpName e={e} />
                                 {worst && worst !== 'info' && <span className={`flag ${worst}`} title={lang === 'ko' ? issues[0].ko : issues[0].en}>{sevIcon[worst]}</span>}
                               </strong>
                               <span className="muted small">{jobLabel(e, t)}</span>
