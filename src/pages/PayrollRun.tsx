@@ -192,8 +192,9 @@ export default function PayrollRun() {
   const onSheet = (e: Employee) => e.payType !== 'salary' && usesTimesheet(time[e.id], period.start, period.end)
   const sheetTips = (e: Employee) => onSheet(e) && summarizeTimesheet(time[e.id]?.daily, period.start, period.end).tipsEntered
   const fromSheet = (v: number, money?: boolean) => (
-    <span className="ts-locked-val">
-      <strong title={t('타임시트에서 계산', 'From timesheet')}>{money ? formatCurrency(v) : v} <Clock size={11} aria-hidden /></strong>
+    // 값이 바뀔 때마다 key가 바뀌어 반짝임 애니메이션이 다시 실행됨
+    <span key={`${v}`} className="ts-synced" title={t('타임시트에서 계산되어 반영됨', 'Calculated from the timesheet')}>
+      <Check size={12} aria-hidden /> <strong>{money ? formatCurrency(v) : v}</strong>
     </span>
   )
 

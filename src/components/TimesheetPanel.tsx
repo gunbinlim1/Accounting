@@ -118,6 +118,15 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
 
   return (
     <section className="ts-sheet">
+      {!summary && (s.hours > 0 || s.tipsEntered) && (
+        <div className="ts-applied" key={`${s.regular}-${s.overtime}-${entry?.cashTips}-${entry?.cardTips}`}>
+          <CheckCircle2 size={16} aria-hidden />
+          <span>{t('급여에 반영됨', 'In payroll')}</span>
+          <b>{t(`정규 ${s.regular}h`, `Regular ${s.regular}h`)}</b>
+          <b className={s.overtime > 0 ? 'ot' : ''}>{t(`초과근무 ${s.overtime}h`, `OT ${s.overtime}h`)}</b>
+          {s.tipsEntered && <b>{t('팁', 'Tips')} {formatCurrency((entry?.cashTips ?? 0) + (entry?.cardTips ?? 0))}</b>}
+        </div>
+      )}
       {facts && (
       <div className="ts-emp">
         <dl className="ts-facts">

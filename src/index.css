@@ -1999,3 +1999,11 @@ button.ts-link.on { background: var(--accent); color: var(--accent-ink); }
 .detail-row .row-detail-facts { border: 1px solid color-mix(in srgb, var(--border) 55%, #c4cad4); border-radius: 12px; padding: 0.6rem 0.85rem; background: var(--surface); }
 .detail-row .fringe-editor { border: 1px solid color-mix(in srgb, var(--border) 55%, #c4cad4); border-style: solid; background: var(--surface); }
 .run-table tr.open > td { border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, #c4cad4); }
+/* 타임시트 → 급여 반영 표시 (2026-12-29 사용자 요청) */
+@keyframes ts-flash { 0% { background: color-mix(in srgb, var(--good) 35%, var(--surface)); transform: scale(1.06); } 100% { background: var(--good-soft); transform: none; } }
+.ts-synced { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.55rem; border-radius: 8px; background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 30%, transparent); font-variant-numeric: tabular-nums; animation: ts-flash 0.9s ease-out; }
+.ts-synced strong { color: var(--text); }
+.ts-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; padding: 0.55rem 0.85rem; border-radius: 12px; background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 30%, transparent); font-size: 0.86rem; font-weight: 600; animation: ts-flash 0.9s ease-out; }
+.ts-applied b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; padding-left: 0.75rem; border-left: 1px solid color-mix(in srgb, var(--good) 30%, transparent); }
+.ts-applied b.ot { color: var(--warn); }
+@media (prefers-reduced-motion: reduce) { .ts-synced, .ts-applied { animation: none; } }
