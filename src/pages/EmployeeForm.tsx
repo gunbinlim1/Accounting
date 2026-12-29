@@ -874,7 +874,7 @@ export default function EmployeeForm() {
               <BreakdownBar segments={segmentsOf(preview)} legend={false} />
               <dl className="preview-list">
                 <div><dt>{t('총급여', 'Gross')}</dt><dd>{formatCurrency(preview.grossPay)}</dd></div>
-                {preview.hours > 0 && <div><dt>{preview.cashTips + preview.cardTips > 0 ? t('팁 포함 시간당', 'Effective /h') : t('시간당 총급여', 'Gross /h')}</dt><dd>{formatCurrency(preview.grossPay / preview.hours)}</dd></div>}
+                {preview.hours > 0 && <div><dt>{preview.cashTips + preview.cardTips > 0 ? t('팁 포함 시간당', 'Effective /hr') : t('시간당 총급여', 'Gross /hr')}</dt><dd>{formatCurrency(preview.grossPay / preview.hours)}</dd></div>}
                 <div><dt>{t('연방 소득세', 'Federal tax')}</dt><dd>−{formatCurrency(preview.federalWithholding)}</dd></div>
                 <div><dt>FICA</dt><dd>−{formatCurrency(preview.socialSecurity + preview.medicare)}</dd></div>
                 <div><dt>{t('텍사스 주세', 'Texas tax')}</dt><dd>$0.00</dd></div>

@@ -24,12 +24,12 @@ export function RateCell({ e, entry }: { e: Employee; entry?: TimeEntry }) {
   const changed = entry?.rate !== undefined
   const sub = salary
     ? t(`회당 ${formatCurrency(eff.rate / periodsPerYear[freq])}`, `${formatCurrency(eff.rate / periodsPerYear[freq])} per check`)
-    : `${(entry?.regular ?? 0) + (entry?.overtime ?? 0)}h${entry?.overtime ? ` · OT ${entry.overtime}h` : ''}${e.payType === 'tipped' ? t(' · + 팁', ' · + tips') : ''}`
+    : `${(entry?.regular ?? 0) + (entry?.overtime ?? 0)}h${entry?.overtime ? ` · OT ${entry.overtime} hr` : ''}${e.payType === 'tipped' ? t(' · + 팁', ' · + tips') : ''}`
   return (
     <td className="num rate-cell" data-label={t('급여 기준', 'Pay rate')}>
       <span className="rate-main">
         {salary ? formatCurrencyWhole(eff.rate) : formatCurrency(eff.rate)}
-        <small>{salary ? t('/년', '/yr') : '/h'}</small>
+        <small>{salary ? t('/년', '/yr') : '/hr'}</small>
       </span>
       <span className="rate-sub">
         {sub}

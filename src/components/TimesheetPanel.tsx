@@ -24,7 +24,7 @@ const problemText = (p: ReturnType<typeof dayProblem>, t: T) =>
           : ''
 
 const breakLabel = (m: number, t: T) =>
-  m === 0 ? t('휴게 없음', 'No break') : m < 60 ? t(`${m}분`, `${m} min`) : m % 60 ? t(`${Math.floor(m / 60)}시간 ${m % 60}분`, `${Math.floor(m / 60)}h ${m % 60}m`) : t(`${m / 60}시간`, `${m / 60} hr`)
+  m === 0 ? t('휴게 없음', 'No break') : m < 60 ? t(`${m}분`, `${m} min`) : m % 60 ? t(`${Math.floor(m / 60)} hr ${m % 60}분`, `${Math.floor(m / 60)} hr ${m % 60}m`) : t(`${m / 60} hr`, `${m / 60} hr`)
 
 /** 시각 고르기 — 15분 간격, 오전 5시부터 시작해 새벽 시간은 맨 아래 (마감 근무 퇴근용) */
 function TimeSelect({ value, onChange, disabled, label, lang, placeholder }: {
@@ -122,8 +122,8 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
         <div className="ts-applied" key={`${s.regular}-${s.overtime}-${entry?.cashTips}-${entry?.cardTips}`}>
           <CheckCircle2 size={16} aria-hidden />
           <span>{t('급여에 반영됨', 'In payroll')}</span>
-          <b>{t(`정규 ${s.regular}h`, `Regular ${s.regular}h`)}</b>
-          <b className={s.overtime > 0 ? 'ot' : ''}>{t(`초과근무 ${s.overtime}h`, `OT ${s.overtime}h`)}</b>
+          <b>{t(`정규 ${s.regular} hr`, `Regular ${s.regular} hr`)}</b>
+          <b className={s.overtime > 0 ? 'ot' : ''}>{t(`초과근무 ${s.overtime} hr`, `OT ${s.overtime} hr`)}</b>
           {s.tipsEntered && <b>{t('팁', 'Tips')} {formatCurrency((entry?.cashTips ?? 0) + (entry?.cardTips ?? 0))}</b>}
         </div>
       )}
@@ -132,7 +132,7 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
         <dl className="ts-facts">
           <div><dt>{tipped ? t('현금 시급', 'Cash wage') : t('시급', 'Hourly rate')}</dt><dd>{formatCurrency(rate)}{entry?.rate !== undefined && <small className="tag info">{t('이번 회차', 'This run')}</small>}</dd></div>
           <div><dt>{t('초과근무 시급', 'OT rate')}</dt><dd>{formatCurrency(otRate)}</dd></div>
-          {tipped && <div><dt>{t('팁 크레딧', 'Tip credit')}</dt><dd>{formatCurrency(tipCreditRate(rate))}/h</dd></div>}
+          {tipped && <div><dt>{t('팁 크레딧', 'Tip credit')}</dt><dd>{formatCurrency(tipCreditRate(rate))}/hr</dd></div>}
           <div><dt>{t('입사일', 'Start date')}</dt><dd>{longDate(e.hireDate)}{e.terminationDate && <span className="warn-text">· {t(`퇴사 ${longDate(e.terminationDate)}`, `left ${longDate(e.terminationDate)}`)}</span>}</dd></div>
         </dl>
       </div>
@@ -173,7 +173,7 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
                 <div key={iso} className={cls}>
                   <div className="ts-cell-head">
                     <span className="ts-date"><small>{formatDate(parseISODate(iso), locale, { weekday: 'short' })}</small> {md(iso)}</span>
-                    {h > 0 ? <span className="ts-chip">{h}h</span> : problem ? <span className="ts-chip warn" title={problemText(problem, t)}><AlertTriangle size={12} aria-hidden /></span> : null}
+                    {h > 0 ? <span className="ts-chip">{h} hr</span> : problem ? <span className="ts-chip warn" title={problemText(problem, t)}><AlertTriangle size={12} aria-hidden /></span> : null}
                   </div>
                   {lock && !dayHasEntry(p) ? (
                     <div className="ts-cell-empty">{off || '—'}</div>
@@ -217,9 +217,9 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
             {Array.from({ length: 7 - w.days.length }, (_, i) => <div key={`pad${i}`} className="ts-cell pad" aria-hidden />)}
             <div className={`ts-week-sum${w.overtime > 0 ? ' hot' : ''}`}>
               <span className="muted small">{t(`${wi + 1}주차`, `Week ${wi + 1}`)}</span>
-              <strong>{w.hours}h</strong>
-              <span className="small">{t(`정규 ${w.regular}`, `${w.regular} reg`)}</span>
-              {w.overtime > 0 && <span className="ts-ot">{t(`초과 ${w.overtime}h`, `${w.overtime}h OT`)}</span>}
+              <strong>{w.hours} hr</strong>
+              <span className="small">{t(`정규 ${w.regular} hr`, `${w.regular} hr reg`)}</span>
+              {w.overtime > 0 && <span className="ts-ot">{t(`초과 ${w.overtime} hr`, `${w.overtime} hr OT`)}</span>}
               {showTips && <span className="ts-week-tips">{t('팁', 'Tips')} {formatCurrency(w.days.reduce((x, d) => x + (daily[d]?.cashTips ?? 0) + (daily[d]?.cardTips ?? 0), 0))}</span>}
             </div>
           </div>
@@ -231,16 +231,16 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
         <h3>{t('이번 기간 합계', 'Period totals')} <span className="ts-sync"><CheckCircle2 size={13} aria-hidden /> {t('급여 실행에 자동 반영', 'Synced to payroll')}</span>
           <Help>
             {weekly
-              ? t('달력 한 줄이 한 주예요. 초과근무는 주마다 40시간을 넘는 시간이고, 휴게 시간은 무급으로 빠져요.', 'Each calendar row is one workweek. Overtime is hours over 40 in a week; breaks are unpaid.')
+              ? t('달력 한 줄이 한 주예요. 초과근무는 주마다 40 hr을 넘는 시간이고, 휴게 시간은 무급으로 빠져요.', 'Each calendar row is one workweek. Overtime is hours over 40 in a week; breaks are unpaid.')
               : t('월 2회·매월 급여는 주(週)가 급여 기간 경계에서 나뉠 수 있어요. 기간 첫날부터 7일씩 계산했고, 경계에 걸친 주의 초과근무는 회계법인이 확인해요.', 'With semimonthly or monthly pay, workweeks can straddle periods. We count 7-day weeks from the period start; your CPA reviews overtime in split weeks.')}
             {showTips && !s.tipsEntered && <> {t('날마다 팁을 적지 않으면 급여 실행 화면에 넣은 팁 합계를 그대로 써요.', 'Without daily tips, the tip totals on the payroll screen are used.')}</>}
           </Help>
         </h3>
         <dl className="ts-sum-grid">
-          <div><dt>{t('총 근무', 'Total hours')}</dt><dd>{s.hours}h</dd></div>
-          <div><dt>{t('정규', 'Regular')}</dt><dd>{s.regular}h</dd></div>
-          <div className={s.overtime > 0 ? 'hot' : ''}><dt>{t('초과근무', 'Overtime')}</dt><dd>{s.overtime}h</dd></div>
-          {ptoHours > 0 && <div><dt>{t('휴가(PTO)', 'PTO')}</dt><dd>{ptoHours}h</dd></div>}
+          <div><dt>{t('총 근무', 'Total hours')}</dt><dd>{s.hours} hr</dd></div>
+          <div><dt>{t('정규', 'Regular')}</dt><dd>{s.regular} hr</dd></div>
+          <div className={s.overtime > 0 ? 'hot' : ''}><dt>{t('초과근무', 'Overtime')}</dt><dd>{s.overtime} hr</dd></div>
+          {ptoHours > 0 && <div><dt>{t('휴가(PTO)', 'PTO')}</dt><dd>{ptoHours} hr</dd></div>}
           {showTips && <div><dt>{t('팁 (현금 / 카드)', 'Tips (cash / card)')}</dt><dd>{formatCurrency(entry?.cashTips ?? 0)} / {formatCurrency(entry?.cardTips ?? 0)}</dd></div>}
           {result && <div className="gross"><dt>{t('예상 총급여', 'Est. gross pay')}</dt><dd>{formatCurrency(result.grossPay)}</dd></div>}
         </dl>

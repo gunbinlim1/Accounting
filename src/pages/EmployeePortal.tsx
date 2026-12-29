@@ -230,8 +230,8 @@ function MyTimeOff({ employee: me }: { employee: Employee }) {
           return (
             <section key={p.id} className="card my-pto-card">
               <span className="dc-label"><Palmtree size={14} aria-hidden /> {p.name}</span>
-              <strong className="my-pto-hours">{Math.round((b.balance - use) * 100) / 100}<small>{t('시간', 'h')}</small></strong>
-              <small className="muted">{t('사용 가능', 'available')}{use > 0 ? t(` · 이번 급여에서 ${use}시간 사용`, ` · ${use}h on this paycheck`) : ''}{pending > 0 ? t(` · 승인 대기 ${pending}시간`, ` · ${pending}h pending`) : ''}</small>
+              <strong className="my-pto-hours">{Math.round((b.balance - use) * 100) / 100}<small> hr</small></strong>
+              <small className="muted">{t('사용 가능', 'available')}{use > 0 ? t(` · 이번 급여에서 ${use} hr 사용`, ` · ${use} hr on this paycheck`) : ''}{pending > 0 ? t(` · 승인 대기 ${pending} hr`, ` · ${pending} hr pending`) : ''}</small>
               {ptoEligibleFrom(me, p) > toISODate(now) && <small className="warn-text">{t(`입사 후 대기 기간 — ${formatDate(parseISODate(ptoEligibleFrom(me, p)), locale, { month: 'short', day: 'numeric' })}부터 적립`, `Waiting period — accrues from ${formatDate(parseISODate(ptoEligibleFrom(me, p)), locale, { month: 'short', day: 'numeric' })}`)}</small>}
               <small className="muted">{accrualText(p, t)}</small>
             </section>
@@ -251,7 +251,7 @@ function MyTimeOff({ employee: me }: { employee: Employee }) {
           )}
           <label className="field"><span>{t('시작일', 'From')}</span><input type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></label>
           <label className="field"><span>{t('종료일', 'To')}</span><input type="date" value={end} min={form.startDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></label>
-          <label className="field"><span>{t('시간 (평일 × 8시간 자동)', 'Hours (weekdays × 8)')}</span><input type="number" min={0.25} step={0.25} value={hours || ''} onChange={(e) => { setTouched(true); setForm({ ...form, hours: Math.max(0, Number(e.target.value) || 0) }) }} /></label>
+          <label className="field"><span>{t('시간 (평일 × 8 hr 자동)', 'Hours (weekdays × 8)')}</span><input type="number" min={0.25} step={0.25} value={hours || ''} onChange={(e) => { setTouched(true); setForm({ ...form, hours: Math.max(0, Number(e.target.value) || 0) }) }} /></label>
           <label className="field"><span>{t('메모 (선택)', 'Note (optional)')}</span><input value={form.note} maxLength={300} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder={t('예: 가족 여행', 'e.g. Family trip')} /></label>
         </div>
         {msg && <p className={msg.ok ? 'ok-text small' : 'de-error'} role="status">{msg.text}</p>}
@@ -265,7 +265,7 @@ function MyTimeOff({ employee: me }: { employee: Employee }) {
             {mine.map((r) => (
               <li key={r.id}>
                 <span className="pto-req-main">
-                  <strong>{r.startDate === r.endDate ? d(r.startDate) : `${d(r.startDate)} – ${d(r.endDate)}`} · {r.hours}h</strong>
+                  <strong>{r.startDate === r.endDate ? d(r.startDate) : `${d(r.startDate)} – ${d(r.endDate)}`} · {r.hours} hr</strong>
                   <small className="muted">{pto.policies.find((p) => p.id === r.policyId)?.name}{r.note ? ` · “${r.note}”` : ''}{r.decisionNote ? ` · ${r.decisionNote}` : ''}</small>
                 </span>
                 <span className="row gap">

@@ -118,10 +118,10 @@ export default function Simulator() {
           <Slider label={employee.payType === 'salary' ? t('연봉 인상률', 'Raise') : t('시급 인상률', 'Rate increase')} value={raise} min={-10} max={50} step={1} format={(v) => `${v > 0 ? '+' : ''}${v}%`} onChange={setRaise} />
           <p className="muted small">
             {formatCurrency(employee.rate)} → {formatCurrency(employee.rate * (1 + raise / 100))}
-            {employee.payType === 'salary' ? t(' /년', ' /yr') : ' /h'}
+            {employee.payType === 'salary' ? t(' /년', ' /yr') : ' /hr'}
           </p>
           {employee.payType !== 'salary' && (
-            <Slider label={t('OT 시간 (2주)', 'OT hours (2 weeks)')} value={overtime ?? cur.overtime} min={0} max={30} step={1} format={(v) => `${v}h`} onChange={setOvertime} />
+            <Slider label={t('OT 시간 (2주)', 'OT hours (2 weeks)')} value={overtime ?? cur.overtime} min={0} max={30} step={1} format={(v) => `${v} hr`} onChange={setOvertime} />
           )}
           {hasTips && (
             <Slider label={t('시간당 팁', 'Tips per hour')} value={roundCents(tipsPerHour ?? currentTph)} min={0} max={40} step={0.5} format={(v) => formatCurrency(v)} onChange={setTipsPerHour} />

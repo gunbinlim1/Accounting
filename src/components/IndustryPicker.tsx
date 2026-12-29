@@ -38,7 +38,7 @@ export function IndustryPicker({ value, onChange }: { value: Industry | null; on
 export function FeatureList({ tipsEnabled }: { tipsEnabled: boolean }) {
   const { t } = usePrefs()
   const items: [boolean, string][] = [
-    [true, t(`시급 직원 (텍사스 최저임금 ${formatCurrency(cfg.minimumWage)}, 주 40시간 초과 1.5배 OT)`, `Hourly staff (Texas minimum ${formatCurrency(cfg.minimumWage)}, 1.5× OT over 40 h/week)`)],
+    [true, t(`시급 직원 (텍사스 최저임금 ${formatCurrency(cfg.minimumWage)}, 주 40 hr 초과 1.5배 OT)`, `Hourly staff (Texas minimum ${formatCurrency(cfg.minimumWage)}, 1.5× OT over 40 h/week)`)],
     [true, t('연봉 직원 (회당 = 연봉 ÷ 26)', 'Salaried staff (per check = salary ÷ 26)')],
     [tipsEnabled, t(`팁 직원 현금 시급 ${formatCurrency(cfg.tippedCashWage)} · 팁 크레딧 · $7.25 미달 자동 보전`, `Tipped cash wage ${formatCurrency(cfg.tippedCashWage)} · tip credit · $7.25 make-up`)],
     [tipsEnabled, t('급여 입력표의 현금·카드 팁 칸, 45B 팁 크레딧 추정', 'Cash & card tip columns, 45B tip credit estimate')],

@@ -72,17 +72,17 @@ export function runChecks({ employees, time, results, previous, ytdGross, standa
     if (e.payType !== 'salary' && h) {
       if (h.regular + h.overtime === 0) {
         add({ id: `${e.id}-zero`, severity: 'warning', employeeId: e.id,
-          ko: `${n}님의 근무시간이 0시간입니다. 입력을 빠뜨리지 않았나요?`,
+          ko: `${n}님의 근무시간이 0 hr입니다. 입력을 빠뜨리지 않았나요?`,
           en: `${n} has 0 hours. Did you forget to enter them?` })
       }
       if (h.regular > standardHours) {
         add({ id: `${e.id}-reg`, severity: 'warning', employeeId: e.id,
-          ko: `${n}님의 정규 시간(${h.regular}h)이 ${standardHours}h를 넘습니다. 주 40시간 초과분은 OT로 옮기세요.`,
-          en: `${n}'s regular hours (${h.regular}h) exceed ${standardHours}h. Move hours over 40/week to OT.` })
+          ko: `${n}님의 정규 시간(${h.regular} hr)이 ${standardHours}h를 넘습니다. 주 40 hr 초과분은 OT로 옮기세요.`,
+          en: `${n}'s regular hours (${h.regular} hr) exceed ${standardHours}h. Move hours over 40/week to OT.` })
       }
       if (h.overtime > 20) {
         add({ id: `${e.id}-ot`, severity: 'warning', employeeId: e.id,
-          ko: `${n}님의 OT가 ${h.overtime}시간입니다. 오타가 아닌지 확인하세요.`,
+          ko: `${n}님의 OT가 ${h.overtime} hr입니다. 오타가 아닌지 확인하세요.`,
           en: `${n} has ${h.overtime} OT hours. Double-check for a typo.` })
       }
       if (e.payType === 'tipped' && h.regular + h.overtime > 0 && h.cashTips + h.cardTips === 0) {

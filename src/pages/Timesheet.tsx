@@ -29,7 +29,7 @@ export default function Timesheet() {
       <header className="page-head">
         <h1>
           {t('타임시트', 'Timesheet')} <StatusBadge status={status} />
-          <Help>{t('고객이 급여 실행 화면에서 직원 줄을 펼쳐 날마다 입력한 근무 기록이에요. 초과근무는 주마다 40시간을 넘는 시간이에요.', 'Daily time the client entered from the payroll screen. Overtime is hours over 40 in a week.')}</Help>
+          <Help>{t('고객이 급여 실행 화면에서 직원 줄을 펼쳐 날마다 입력한 근무 기록이에요. 초과근무는 주마다 40 hr을 넘는 시간이에요.', 'Daily time the client entered from the payroll screen. Overtime is hours over 40 in a week.')}</Help>
         </h1>
         <RunSwitcher />
         <div className="run-meta">
@@ -49,7 +49,7 @@ export default function Timesheet() {
               return (
                 <button key={e.id} type="button" className={`ts-chip-btn ${state}${e.id === selected?.id ? ' on' : ''}`} aria-current={e.id === selected?.id}
                   onClick={() => setParams((p) => { p.set('emp', e.id); return p }, { replace: true })}>
-                  <i aria-hidden /><EmpName e={e} />{s.hours > 0 && <small>{s.hours}h</small>}
+                  <i aria-hidden /><EmpName e={e} />{s.hours > 0 && <small>{s.hours} hr</small>}
                 </button>
               )
             })}

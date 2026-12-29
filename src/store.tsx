@@ -361,14 +361,14 @@ export function CompanyProvider({ companyId, initialRun, children }: { companyId
     adjustPto: async (a, actorName, actor = 'client') => {
       const who = data.employees.find((e) => e.id === a.employeeId)
       const sign = a.hours > 0 ? '+' : ''
-      update((c) => ({ ...c, activity: [event(actor, actorName, 'employee', `PTO 잔액 조정: ${who ? fullName(who) : ''} ${sign}${a.hours}시간 (${a.reason})`, `PTO adjusted: ${who ? fullName(who) : ''} ${sign}${a.hours}h (${a.reason})`), ...c.activity] }))
+      update((c) => ({ ...c, activity: [event(actor, actorName, 'employee', `PTO 잔액 조정: ${who ? fullName(who) : ''} ${sign}${a.hours} hr (${a.reason})`, `PTO adjusted: ${who ? fullName(who) : ''} ${sign}${a.hours} hr (${a.reason})`), ...c.activity] }))
       await applyAndReload(() => addPtoAdjustment(companyId, a))
     },
 
     requestPto: async (r, by, actorName) => {
       const who = data.employees.find((e) => e.id === r.employeeId)
       if (by !== 'employee') {
-        update((c) => ({ ...c, activity: [event(by, actorName, 'employee', `휴가 등록: ${who ? fullName(who) : ''} ${r.startDate}${r.endDate !== r.startDate ? `~${r.endDate}` : ''} (${r.hours}시간)`, `Time off recorded: ${who ? fullName(who) : ''} ${r.startDate}${r.endDate !== r.startDate ? `–${r.endDate}` : ''} (${r.hours}h)`), ...c.activity] }))
+        update((c) => ({ ...c, activity: [event(by, actorName, 'employee', `휴가 등록: ${who ? fullName(who) : ''} ${r.startDate}${r.endDate !== r.startDate ? `~${r.endDate}` : ''} (${r.hours} hr)`, `Time off recorded: ${who ? fullName(who) : ''} ${r.startDate}${r.endDate !== r.startDate ? `–${r.endDate}` : ''} (${r.hours} hr)`), ...c.activity] }))
       }
       await applyAndReload(() => addPtoRequest(companyId, { ...r, status: by === 'employee' ? 'pending' : 'approved' }))
     },
@@ -379,7 +379,7 @@ export function CompanyProvider({ companyId, initialRun, children }: { companyId
       if (actor !== 'employee' && req) {
         const ko = { approved: '휴가 승인', denied: '휴가 거절', cancelled: '휴가 취소', pending: '휴가 대기' }[status]
         const en = { approved: 'Time off approved', denied: 'Time off denied', cancelled: 'Time off cancelled', pending: 'Time off pending' }[status]
-        update((c) => ({ ...c, activity: [event(actor, actorName, 'employee', `${ko}: ${who ? fullName(who) : ''} ${req.startDate} (${req.hours}시간)`, `${en}: ${who ? fullName(who) : ''} ${req.startDate} (${req.hours}h)`), ...c.activity] }))
+        update((c) => ({ ...c, activity: [event(actor, actorName, 'employee', `${ko}: ${who ? fullName(who) : ''} ${req.startDate} (${req.hours} hr)`, `${en}: ${who ? fullName(who) : ''} ${req.startDate} (${req.hours} hr)`), ...c.activity] }))
       }
       await applyAndReload(() => setPtoRequestStatus(id, status, note))
     },

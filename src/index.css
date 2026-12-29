@@ -2034,3 +2034,7 @@ button.ts-link.on { background: var(--accent); color: var(--accent-ink); }
 .emp-first { font-weight: 500; color: var(--text-2); }
 .run-page .run-table .emp-cell strong { display: inline-flex; align-items: center; gap: 0.35rem; }
 .ts-chip-btn .emp-name { font-size: 0.86rem; }
+/* 시간 칸 단위 표시 'hr' (2026-12-29 사용자 요청) */
+.cell-unit { color: var(--muted); font-size: 0.74rem; font-weight: 600; margin-left: 0.1rem; }
+.run-page .run-table .cell-input:has(.cell-unit) { width: 6rem; }
+.ts-chip { white-space: nowrap; }

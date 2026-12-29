@@ -111,9 +111,9 @@ export default function Pto() {
                 <li key={r.id}>
                   <span className="pto-req-main">
                     <strong>{name(r.employeeId)}</strong>
-                    <span>{range(r)} · <b>{r.hours}h</b> <span className="tag neutral">{policyName(r.policyId)}</span></span>
+                    <span>{range(r)} · <b>{r.hours} hr</b> <span className="tag neutral">{policyName(r.policyId)}</span></span>
                     {r.note && <small className="muted">“{r.note}”</small>}
-                    {bal !== undefined && <small className={bal < r.hours ? 'warn-text' : 'muted'}>{t(`현재 잔액 ${bal}h`, `Balance ${bal}h`)}{bal < r.hours ? t(' — 잔액보다 많아요', ' — more than balance') : ''}</small>}
+                    {bal !== undefined && <small className={bal < r.hours ? 'warn-text' : 'muted'}>{t(`현재 잔액 ${bal} hr`, `Balance ${bal} hr`)}{bal < r.hours ? t(' — 잔액보다 많아요', ' — more than balance') : ''}</small>}
                   </span>
                   <span className="row gap">
                     <button type="button" className="btn sm" onClick={() => void store.decidePto(r.id, 'denied', me, actor)}><X size={14} aria-hidden /> {t('거절', 'Deny')}</button>
@@ -160,8 +160,8 @@ export default function Pto() {
                       }
                       return (
                         <span key={p.id} className="num pto-amount">
-                          <strong>{round(b.balance - use)}<small>h</small></strong>
-                          <small className="muted">{e.terminationDate && e.terminationDate < today ? t('퇴사 — 남은 잔액', 'Left — remaining') : use > 0 ? t(`이번 회차 −${use}h`, `−${use}h this run`) : from > today ? t(`${d(from)}부터 적립`, `accrues from ${d(from)}`) : p.maxBalance !== null ? t(`최대 ${p.maxBalance}h`, `max ${p.maxBalance}h`) : ' '}</small>
+                          <strong>{round(b.balance - use)}<small> hr</small></strong>
+                          <small className="muted">{e.terminationDate && e.terminationDate < today ? t('퇴사 — 남은 잔액', 'Left — remaining') : use > 0 ? t(`이번 회차 −${use} hr`, `−${use} hr this run`) : from > today ? t(`${d(from)}부터 적립`, `accrues from ${d(from)}`) : p.maxBalance !== null ? t(`최대 ${p.maxBalance} hr`, `max ${p.maxBalance} hr`) : ' '}</small>
                         </span>
                       )
                     })}
@@ -192,7 +192,7 @@ export default function Pto() {
               <li key={r.id}>
                 <span className="pto-req-main">
                   <strong>{name(r.employeeId)}</strong>
-                  <span>{range(r)} · <b>{r.hours}h</b> <span className="tag neutral">{policyName(r.policyId)}</span></span>
+                  <span>{range(r)} · <b>{r.hours} hr</b> <span className="tag neutral">{policyName(r.policyId)}</span></span>
                   <small className="muted">{r.requestedBy === 'employee' ? t('직원 신청', 'Employee request') : t('회사 등록', 'Recorded')}{r.decidedByName ? ` · ${r.decidedByName}` : ''}{r.note ? ` · “${r.note}”` : ''}</small>
                 </span>
                 <button type="button" className="btn sm ghost" onClick={() => {
@@ -226,9 +226,9 @@ function PageHead({ t, action }: { t: T; action?: ReactNode }) {
 function presets(t: T): { key: string; title: string; detail: string; policy: Omit<PtoPolicy, 'id'> }[] {
   const all: PayType[] = ['hourly', 'tipped', 'salary']
   return [
-    { key: 'hour', title: t('일한 만큼 쌓기', 'Earn as you work'), detail: t('근무 30시간마다 1시간 · 최대 40시간 (시급 직원에게 흔한 방식)', '1h per 30h worked · max 40h'), policy: { name: 'PTO', kind: 'pto', accrual: 'per_hour', amount: 1, perHours: 30, maxBalance: 40, appliesTo: all, waitingDays: 0, active: true } },
-    { key: 'year', title: t('매년 정해진 시간', 'Fixed yearly amount'), detail: t('입사 90일 후부터 · 매년 1월 1일 40시간 (5일) · 최대 80시간', 'After 90 days · 40h every Jan 1 · max 80h'), policy: { name: t('연차', 'Vacation'), kind: 'vacation', accrual: 'annual', amount: 40, perHours: 30, maxBalance: 80, appliesTo: all, waitingDays: 90, active: true } },
-    { key: 'period', title: t('급여마다 조금씩', 'A little each payroll'), detail: t('급여 회차마다 3시간 · 최대 80시간', '3h every payroll · max 80h'), policy: { name: 'PTO', kind: 'pto', accrual: 'per_period', amount: 3, perHours: 30, maxBalance: 80, appliesTo: all, waitingDays: 0, active: true } },
+    { key: 'hour', title: t('일한 만큼 쌓기', 'Earn as you work'), detail: t('근무 30 hr마다 1 hr · 최대 40 hr (시급 직원에게 흔한 방식)', '1 hr per 30 hr worked · max 40 hr'), policy: { name: 'PTO', kind: 'pto', accrual: 'per_hour', amount: 1, perHours: 30, maxBalance: 40, appliesTo: all, waitingDays: 0, active: true } },
+    { key: 'year', title: t('매년 정해진 시간', 'Fixed yearly amount'), detail: t('입사 90일 후부터 · 매년 1월 1일 40 hr (5일) · 최대 80 hr', 'After 90 days · 40 hr every Jan 1 · max 80 hr'), policy: { name: t('연차', 'Vacation'), kind: 'vacation', accrual: 'annual', amount: 40, perHours: 30, maxBalance: 80, appliesTo: all, waitingDays: 90, active: true } },
+    { key: 'period', title: t('급여마다 조금씩', 'A little each payroll'), detail: t('급여 회차마다 3 hr · 최대 80 hr', '3 hr every payroll · max 80 hr'), policy: { name: 'PTO', kind: 'pto', accrual: 'per_period', amount: 3, perHours: 30, maxBalance: 80, appliesTo: all, waitingDays: 0, active: true } },
     { key: 'none', title: t('기록만 하기', 'Just track it'), detail: t('적립 없이 쓴 휴가만 기록 (잔액은 직접 넣기)', 'No accrual — enter balances yourself'), policy: { name: t('병가', 'Sick leave'), kind: 'sick', accrual: 'none', amount: 0, perHours: 30, maxBalance: null, appliesTo: all, waitingDays: 0, active: true } },
   ]
 }
@@ -298,9 +298,9 @@ function PolicyForm({ initial, onSave, onCancel }: { initial?: PtoPolicy; onSave
       </div>
       {p.accrual !== 'none' && (
         <p className="pto-sentence">
-          {p.accrual === 'per_hour' && <>{t('근무', 'Every')} <input type="number" min={1} step={1} value={p.perHours} onChange={(e) => set('perHours', Math.max(1, Number(e.target.value) || 1))} /> {t('시간마다', 'hours worked earns')} <input type="number" min={0} step={0.25} value={p.amount} onChange={(e) => set('amount', Math.max(0, Number(e.target.value) || 0))} /> {t('시간 적립', 'hour(s)')}</>}
-          {p.accrual === 'per_period' && <>{t('급여 회차마다', 'Each payroll earns')} <input type="number" min={0} step={0.25} value={p.amount} onChange={(e) => set('amount', Math.max(0, Number(e.target.value) || 0))} /> {t('시간 적립', 'hour(s)')}</>}
-          {p.accrual === 'annual' && <>{t('매년 1월 1일에', 'Every Jan 1, grant')} <input type="number" min={0} step={1} value={p.amount} onChange={(e) => set('amount', Math.max(0, Number(e.target.value) || 0))} /> {t('시간 지급 (입사 첫해는 입사일)', 'hours (hire date in the first year)')}</>}
+          {p.accrual === 'per_hour' && <>{t('근무', 'Every')} <input type="number" min={1} step={1} value={p.perHours} onChange={(e) => set('perHours', Math.max(1, Number(e.target.value) || 1))} /> {t('hr마다', 'hr worked earns')} <input type="number" min={0} step={0.25} value={p.amount} onChange={(e) => set('amount', Math.max(0, Number(e.target.value) || 0))} /> {t('hr 적립', 'hr')}</>}
+          {p.accrual === 'per_period' && <>{t('급여 회차마다', 'Each payroll earns')} <input type="number" min={0} step={0.25} value={p.amount} onChange={(e) => set('amount', Math.max(0, Number(e.target.value) || 0))} /> {t('hr 적립', 'hr')}</>}
+          {p.accrual === 'annual' && <>{t('매년 1월 1일에', 'Every Jan 1, grant')} <input type="number" min={0} step={1} value={p.amount} onChange={(e) => set('amount', Math.max(0, Number(e.target.value) || 0))} /> {t('hr 지급 (입사 첫해는 입사일)', 'hr (hire date in the first year)')}</>}
         </p>
       )}
       {p.accrual !== 'none' && (
@@ -331,7 +331,7 @@ function PolicyForm({ initial, onSave, onCancel }: { initial?: PtoPolicy; onSave
       {initial?.id && (
         <label className="check-line"><input type="checkbox" checked={!p.active} onChange={(e) => set('active', !e.target.checked)} /> {t('이 규칙 사용 안 함 (기록은 남아요)', 'Turn this rule off (history is kept)')}</label>
       )}
-      <p className="muted small">{t('연봉 직원은 회차마다 표준 근무시간(주 40시간)으로 적립돼요. 팁 직원의 휴가는 최저임금($7.25)으로 지급돼요.', 'Salaried staff accrue on a standard 40-hour week. Tipped staff are paid $7.25/h for time off.')}</p>
+      <p className="muted small">{t('연봉 직원은 회차마다 표준 근무시간(주 40 hr)으로 적립돼요. 팁 직원의 휴가는 최저임금($7.25)으로 지급돼요.', 'Salaried staff accrue on a standard 40-hour week. Tipped staff are paid $7.25/h for time off.')}</p>
       {error && <p className="de-error" role="alert">{error}</p>}
       <div className="row gap">
         <button type="button" className="btn" onClick={onCancel} disabled={saving}>{t('취소', 'Cancel')}</button>
@@ -380,7 +380,7 @@ function RecordForm({ employees, policies, onSave, onCancel }: {
         </label>
         <label className="field"><span>{t('시작일', 'From')}</span><input type="date" value={r.startDate} onChange={(e) => setR({ ...r, startDate: e.target.value })} /></label>
         <label className="field"><span>{t('종료일', 'To')}</span><input type="date" value={end} min={r.startDate} onChange={(e) => setR({ ...r, endDate: e.target.value })} /></label>
-        <label className="field"><span>{t('시간 (평일 × 8시간 자동)', 'Hours (weekdays × 8)')}</span>
+        <label className="field"><span>{t('시간 (평일 × 8 hr 자동)', 'Hours (weekdays × 8)')}</span>
           <input type="number" min={0.25} step={0.25} value={hours || ''} onChange={(e) => { setHoursTouched(true); setR({ ...r, hours: Math.max(0, Number(e.target.value) || 0) }) }} />
         </label>
         <label className="field"><span>{t('메모 (선택)', 'Note (optional)')}</span><input value={r.note} maxLength={300} onChange={(e) => setR({ ...r, note: e.target.value })} /></label>
@@ -416,7 +416,7 @@ function LedgerView({ employee, balance, onAdjust }: { employee: Employee; balan
     <div className="ledger">
       <div className="ledger-head">
         <strong>{balance.policy.name}</strong>
-        <span className="muted small">{t(`적립 ${balance.accrued}h · 사용 ${balance.used}h · 잔액 ${balance.balance}h`, `Earned ${balance.accrued}h · used ${balance.used}h · balance ${balance.balance}h`)}</span>
+        <span className="muted small">{t(`적립 ${balance.accrued} hr · 사용 ${balance.used} hr · 잔액 ${balance.balance} hr`, `Earned ${balance.accrued} hr · used ${balance.used} hr · balance ${balance.balance} hr`)}</span>
         <button type="button" className="btn sm" onClick={() => setAdjusting(!adjusting)}>{t('잔액 조정', 'Adjust')}</button>
       </div>
       {adjusting && (

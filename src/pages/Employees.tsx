@@ -174,7 +174,7 @@ export default function Employees() {
                     <span className="plist-pay">
                       <strong>
                         {e.payType === 'salary' ? formatCurrencyWhole(e.rate) : formatCurrency(e.rate)}
-                        <small>{e.payType === 'salary' ? t('/년', '/yr') : '/h'}</small>
+                        <small>{e.payType === 'salary' ? t('/년', '/yr') : '/hr'}</small>
                       </strong>
                       <small>
                         {e.payType === 'salary'

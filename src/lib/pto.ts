@@ -69,7 +69,7 @@ export function ptoLedger(e: Employee, p: PtoPolicy, runs: PayRun[], adjustments
     const accrues = run.payDate >= from && (!until || (run.periodStart ?? run.payDate) <= until)
     if (accrues && p.accrual === 'per_hour' && p.amount > 0) {
       const worked = e.payType === 'salary' ? standardHours[e.payFrequency ?? 'biweekly'] : result.hours
-      if (worked > 0) events.push({ date: run.payDate, kind: 'accrued', hours: (worked * p.amount) / p.perHours, note: `${worked}h` })
+      if (worked > 0) events.push({ date: run.payDate, kind: 'accrued', hours: (worked * p.amount) / p.perHours, note: `${worked} hr` })
     }
     if (accrues && p.accrual === 'per_period' && p.amount > 0) events.push({ date: run.payDate, kind: 'accrued', hours: p.amount })
     const used = run.time[e.id]?.timeOff?.[p.id] ?? 0
@@ -138,15 +138,15 @@ export function approvedHoursInPeriod(requests: PtoRequest[], employeeId: string
 
 /** 화면용: 적립 방식 설명 */
 export function accrualText(p: Pick<PtoPolicy, 'accrual' | 'amount' | 'perHours' | 'maxBalance' | 'waitingDays'>, t: (ko: string, en: string) => string): string {
-  const cap = (p.maxBalance !== null ? t(` · 최대 ${p.maxBalance}시간`, ` · max ${p.maxBalance}h`) : '')
+  const cap = (p.maxBalance !== null ? t(` · 최대 ${p.maxBalance} hr`, ` · max ${p.maxBalance} hr`) : '')
     + (p.waitingDays ? t(` · 입사 후 ${p.waitingDays}일 대기`, ` · after ${p.waitingDays}-day wait`) : '')
   switch (p.accrual) {
     case 'per_hour':
-      return t(`근무 ${p.perHours}시간마다 ${p.amount}시간 적립`, `${p.amount}h per ${p.perHours}h worked`) + cap
+      return t(`근무 ${p.perHours} hr마다 ${p.amount} hr 적립`, `${p.amount} hr per ${p.perHours} hr worked`) + cap
     case 'per_period':
-      return t(`급여 회차마다 ${p.amount}시간 적립`, `${p.amount}h every payroll`) + cap
+      return t(`급여 회차마다 ${p.amount} hr 적립`, `${p.amount} hr every payroll`) + cap
     case 'annual':
-      return t(`매년 ${p.amount}시간 (1월 1일)`, `${p.amount}h each year (Jan 1)`) + cap
+      return t(`매년 ${p.amount} hr (1월 1일)`, `${p.amount} hr each year (Jan 1)`) + cap
     case 'none':
       return t('적립 없음 — 사용한 시간만 기록', 'No accrual — tracks time used')
   }

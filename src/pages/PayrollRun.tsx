@@ -32,8 +32,8 @@ import { summarizeTimesheet, timesheetProgress, usesTimesheet } from '../lib/tim
 
 
 /** 표 안의 숫자 입력 — Enter/↑/↓로 같은 열의 위아래 칸으로 이동 */
-function CellInput({ value, onChange, money, row, col, label, disabled }: {
-  value: number; onChange: (v: number) => void; money?: boolean; row: number; col: number | string; label: string; disabled?: boolean
+function CellInput({ value, onChange, money, unit, row, col, label, disabled }: {
+  value: number; onChange: (v: number) => void; money?: boolean; unit?: string; row: number; col: number | string; label: string; disabled?: boolean
 }) {
   const move = (e: KeyboardEvent<HTMLInputElement>) => {
     const dir = e.key === 'ArrowDown' || e.key === 'Enter' ? 1 : e.key === 'ArrowUp' ? -1 : 0
@@ -53,6 +53,7 @@ function CellInput({ value, onChange, money, row, col, label, disabled }: {
         onFocus={(e) => e.target.select()} onKeyDown={move}
         onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
       />
+      {unit && <small className="cell-unit" aria-hidden>{unit}</small>}
     </span>
   )
 }
@@ -94,7 +95,7 @@ function RateInputCell({ e, entry, row, onChange, onSaveDefault }: {
             onChange(Math.abs(v - base) < 0.005 ? undefined : v)
           }}
         />
-        <small>{salary ? t('/회', '/check') : '/h'}</small>
+        <small>{salary ? t('/회', '/check') : '/hr'}</small>
       </span>
       {changed && (
         <span className="rate-changed">
@@ -194,7 +195,7 @@ export default function PayrollRun() {
   const fromSheet = (v: number, money?: boolean) => (
     // 값이 바뀔 때마다 key가 바뀌어 반짝임 애니메이션이 다시 실행됨
     <span key={`${v}`} className="ts-synced" title={t('타임시트에서 계산되어 반영됨', 'Calculated from the timesheet')}>
-      <Check size={12} aria-hidden /> <strong>{money ? formatCurrency(v) : v}</strong>
+      <Check size={12} aria-hidden /> <strong>{money ? formatCurrency(v) : `${v} hr`}</strong>
     </span>
   )
 
@@ -401,10 +402,10 @@ export default function PayrollRun() {
                         </td>
                         <RateInputCell e={e} entry={time[e.id]} row={rows.indexOf(e)} onChange={(rate) => setTime(e.id, { rate })} onSaveDefault={() => saveRateAsDefault(e)} />
                         <td className="num" data-label={t('정규 시간', 'Regular hrs')}>
-                          {onSheet(e) ? fromSheet(h.regular) : <CellInput row={ri} col={0} disabled={salary} label={`${fullName(e)} ${t('정규 시간', 'regular hours')}`} value={h.regular} onChange={(v) => setTime(e.id, { regular: v })} />}
+                          {onSheet(e) ? fromSheet(h.regular) : <CellInput row={ri} col={0} unit="hr" disabled={salary} label={`${fullName(e)} ${t('정규 시간', 'regular hours')}`} value={h.regular} onChange={(v) => setTime(e.id, { regular: v })} />}
                         </td>
                         <td className="num" data-label={t('OT 시간', 'OT hrs')}>
-                          {onSheet(e) ? fromSheet(h.overtime) : <CellInput row={ri} col={1} disabled={salary} label={`${fullName(e)} OT`} value={h.overtime} onChange={(v) => setTime(e.id, { overtime: v })} />}
+                          {onSheet(e) ? fromSheet(h.overtime) : <CellInput row={ri} col={1} unit="hr" disabled={salary} label={`${fullName(e)} OT`} value={h.overtime} onChange={(v) => setTime(e.id, { overtime: v })} />}
                         </td>
                         {ptoOn && <td className="num pto-cell" data-label={t('휴가(PTO) 시간', 'PTO hrs')}>
                           {ptoFor(e).length === 0 ? <span className="cell-empty">—</span> : ptoFor(e).map((p) => {
@@ -414,11 +415,11 @@ export default function PayrollRun() {
                             return (
                               <div key={p.id} className="pto-in">
                                 {ptoFor(e).length > 1 && <small className="pto-name">{p.name}</small>}
-                                <CellInput row={rows.indexOf(e)} col={`pto-${p.id}`} label={`${fullName(e)} ${p.name}`} value={used} onChange={(v) => setTime(e.id, { timeOff: { ...(h.timeOff ?? {}), [p.id]: v } })} />
+                                <CellInput row={rows.indexOf(e)} col={`pto-${p.id}`} unit="hr" label={`${fullName(e)} ${p.name}`} value={used} onChange={(v) => setTime(e.id, { timeOff: { ...(h.timeOff ?? {}), [p.id]: v } })} />
                                 <small className={`pto-left${used > left ? ' over' : ''}`}>
-                                  {t(`잔액 ${left}h`, `${left}h left`)}
+                                  {t(`잔액 ${left} hr`, `${left} hr left`)}
                                   {approved > 0 && approved !== used && (
-                                    <button type="button" className="link-btn" onClick={() => setTime(e.id, { timeOff: { ...(h.timeOff ?? {}), [p.id]: approved } })}>{t(`승인 ${approved}h 넣기`, `Use approved ${approved}h`)}</button>
+                                    <button type="button" className="link-btn" onClick={() => setTime(e.id, { timeOff: { ...(h.timeOff ?? {}), [p.id]: approved } })}>{t(`승인 ${approved} hr 넣기`, `Use approved ${approved} hr`)}</button>
                                   )}
                                 </small>
                               </div>
@@ -478,9 +479,9 @@ export default function PayrollRun() {
                 <tr>
                   <td>{t(`합계 · ${active.length}명`, `Total · ${active.length} people`)}</td>
                   <td />
-                  <td className="num">{active.reduce((a, e) => a + (time[e.id]?.regular ?? 0) * Number(e.payType !== 'salary'), 0)}</td>
-                  <td className="num">{active.reduce((a, e) => a + (time[e.id]?.overtime ?? 0) * Number(e.payType !== 'salary'), 0)}</td>
-                  {ptoOn && <td className="num">{active.reduce((a, e) => a + Object.values(time[e.id]?.timeOff ?? {}).reduce((x, h) => x + h, 0), 0)}</td>}
+                  <td className="num">{active.reduce((a, e) => a + (time[e.id]?.regular ?? 0) * Number(e.payType !== 'salary'), 0)} hr</td>
+                  <td className="num">{active.reduce((a, e) => a + (time[e.id]?.overtime ?? 0) * Number(e.payType !== 'salary'), 0)} hr</td>
+                  {ptoOn && <td className="num">{active.reduce((a, e) => a + Object.values(time[e.id]?.timeOff ?? {}).reduce((x, h) => x + h, 0), 0)} hr</td>}
                   {tipsOn && <td className="num">{formatCurrency(totals.cashTips)}</td>}
                   {tipsOn && <td className="num">{formatCurrency(totals.cardTips)}</td>}
                   <td className="num"><strong>{formatCurrency(totals.gross)}</strong></td>

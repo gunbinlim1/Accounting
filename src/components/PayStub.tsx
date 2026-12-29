@@ -51,16 +51,16 @@ export default function PayStub({ employee: e, result: r, time, payDate, periodS
             value: r.regularPay,
             note:
               e.payType === 'tipped'
-                ? t(`현금 시급 ${formatCurrency(e.rate)} × ${reg}h — 팁 크레딧 ${formatCurrency(tipCreditRate(e.rate))}/h 적용`, `${formatCurrency(e.rate)} cash wage × ${reg}h with ${formatCurrency(tipCreditRate(e.rate))}/h tip credit`)
-                : `${formatCurrency(e.rate)} × ${reg}h`,
+                ? t(`현금 시급 ${formatCurrency(e.rate)} × ${reg} hr — 팁 크레딧 ${formatCurrency(tipCreditRate(e.rate))}/hr 적용`, `${formatCurrency(e.rate)} cash wage × ${reg} hr with ${formatCurrency(tipCreditRate(e.rate))}/h tip credit`)
+                : `${formatCurrency(e.rate)} × ${reg} hr`,
           },
           {
             label: t('초과근무 (OT)', 'Overtime'),
             value: r.overtimePay,
             note:
               e.payType === 'tipped'
-                ? t(`${ot}h × ${formatCurrency(tippedOvertimeRate(e.rate))} (= $7.25 × 1.5 − 팁 크레딧)`, `${ot}h × ${formatCurrency(tippedOvertimeRate(e.rate))} ($7.25 × 1.5 − tip credit)`)
-                : `${ot}h × ${formatCurrency(e.rate * 1.5)} (1.5×)`,
+                ? t(`${ot} hr × ${formatCurrency(tippedOvertimeRate(e.rate))} (= $7.25 × 1.5 − 팁 크레딧)`, `${ot} hr × ${formatCurrency(tippedOvertimeRate(e.rate))} ($7.25 × 1.5 − tip credit)`)
+                : `${ot} hr × ${formatCurrency(e.rate * 1.5)} (1.5×)`,
           },
           {
             label: t('최저임금 보전', 'Tip credit make-up'),
@@ -78,10 +78,10 @@ export default function PayStub({ employee: e, result: r, time, payDate, periodS
       value: r.timeOffPay ?? 0,
       always: true,
       note: e.payType === 'salary'
-        ? t(`${ptoHours}h 사용 — 연봉에 포함되어 추가 지급 없음`, `${ptoHours}h used — included in salary`)
+        ? t(`${ptoHours} hr 사용 — 연봉에 포함되어 추가 지급 없음`, `${ptoHours} hr used — included in salary`)
         : e.payType === 'tipped'
-          ? t(`${ptoHours}h × $7.25 (휴가 시간은 팁 크레딧 없이 최저임금)`, `${ptoHours}h × $7.25 (no tip credit on time off)`)
-          : `${ptoHours}h × ${formatCurrency(e.rate)}`,
+          ? t(`${ptoHours} hr × $7.25 (휴가 시간은 팁 크레딧 없이 최저임금)`, `${ptoHours} hr × $7.25 (no tip credit on time off)`)
+          : `${ptoHours} hr × ${formatCurrency(e.rate)}`,
     })
   }
 
