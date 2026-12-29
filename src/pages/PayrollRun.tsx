@@ -372,7 +372,7 @@ export default function PayrollRun() {
                   const r = resultOf(e.id)
                   const h = time[e.id] ?? { regular: 0, overtime: 0, cashTips: 0, cardTips: 0 }
                   const salary = e.payType === 'salary'
-                  const tips = !salary && (receivesTips(e.role, tipsOn) || h.cashTips + h.cardTips > 0)
+                  const tips = !salary && ((company.industry === 'restaurant' && company.tipsEnabled) || receivesTips(e.role, tipsOn) || h.cashTips + h.cardTips > 0)
                   const issues = checksByEmployee.get(e.id) ?? []
                   const worst = issues[0]?.severity
                   const isOpen = open === e.id

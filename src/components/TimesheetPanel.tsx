@@ -75,7 +75,8 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
   const entry = time[e.id]
   const daily = entry?.daily ?? {}
   const s = summarizeTimesheet(daily, period.start, period.end)
-  const showTips = receivesTips(e.role, company.tipsEnabled) || s.tipsEntered
+  // 레스토랑(팁 사용) 고객은 시급 직원 모두 요일별 팁 칸을 보여 줌 (주방 팁 풀 등) — 사용자 요청
+  const showTips = (company.industry === 'restaurant' && company.tipsEnabled) || receivesTips(e.role, company.tipsEnabled) || s.tipsEntered
   const freq = e.payFrequency ?? 'biweekly'
   const rate = entry?.rate ?? baseRateForEntry(e, freq)
   const tipped = e.payType === 'tipped'
@@ -178,16 +179,19 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
                       <label className="ts-field"><span>{t('휴게', 'Break')}</span>
                         <BreakSelect p={p} disabled={lock} t={t} lang={lang} label={`${md(iso)} ${t('휴게', 'break')}`} onChange={(patch) => setDay(iso, patch)} />
                       </label>
-                      {showTips && (['cashTips', 'cardTips'] as const).map((k) => (
-                        <label key={k} className="ts-field ts-tip"><span>{k === 'cashTips' ? t('현금 팁', 'Cash tips') : t('카드 팁', 'Card tips')}</span>
-                          <span className="ts-money">
-                            <span aria-hidden>$</span>
-                            <input type="number" inputMode="decimal" min={0} step="0.01" disabled={lock} placeholder={k === 'cashTips' ? t('현금 팁', 'Cash') : t('카드 팁', 'Card')} value={p?.[k] ?? ''}
-                              aria-label={`${md(iso)} ${k === 'cashTips' ? t('현금 팁', 'cash tips') : t('카드 팁', 'card tips')}`}
-                              onChange={(ev) => setDay(iso, { [k]: ev.target.value === '' ? undefined : Math.max(0, Number(ev.target.value) || 0) })} />
-                          </span>
-                        </label>
-                      ))}
+                      {showTips && (
+                        <div className="ts-tips">
+                          <span className="ts-tips-label">{t('팁', 'Tips')}</span>
+                          {(['cashTips', 'cardTips'] as const).map((k) => (
+                            <label key={k} className="ts-money" title={k === 'cashTips' ? t('현금 팁', 'Cash tips') : t('카드 팁', 'Card tips')}>
+                              <span aria-hidden>$</span>
+                              <input type="number" inputMode="decimal" min={0} step="0.01" disabled={lock} placeholder={k === 'cashTips' ? t('현금', 'Cash') : t('카드', 'Card')} value={p?.[k] ?? ''}
+                                aria-label={`${md(iso)} ${k === 'cashTips' ? t('현금 팁', 'cash tips') : t('카드 팁', 'card tips')}`}
+                                onChange={(ev) => setDay(iso, { [k]: ev.target.value === '' ? undefined : Math.max(0, Number(ev.target.value) || 0) })} />
+                            </label>
+                          ))}
+                        </div>
+                      )}
                       <input className="ts-note" type="text" maxLength={200} disabled={lock} value={p?.note ?? ''} placeholder={t('메모', 'Note')} aria-label={`${md(iso)} ${t('메모', 'note')}`} onChange={(ev) => setDay(iso, { note: ev.target.value || undefined })} />
                       {problem && <small className="ts-cell-problem">{problemText(problem, t)}</small>}
                       {!lock && (
@@ -207,6 +211,7 @@ export default function TimesheetPanel({ e, disabled, facts = false, summary = f
               <strong>{w.hours}h</strong>
               <span className="small">{t(`정규 ${w.regular}`, `${w.regular} reg`)}</span>
               {w.overtime > 0 && <span className="ts-ot">{t(`초과 ${w.overtime}h`, `${w.overtime}h OT`)}</span>}
+              {showTips && <span className="ts-week-tips">{t('팁', 'Tips')} {formatCurrency(w.days.reduce((x, d) => x + (daily[d]?.cashTips ?? 0) + (daily[d]?.cardTips ?? 0), 0))}</span>}
             </div>
           </div>
         ))}

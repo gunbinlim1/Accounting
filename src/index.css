@@ -1978,3 +1978,18 @@ button.ts-link.on { background: var(--accent); color: var(--accent-ink); }
 .check-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.45rem; }
 .check-count { font-weight: 700; }
 .check-names { flex-basis: 100%; color: var(--text-2); font-size: 0.78rem; opacity: 0.85; }
+
+/* 타임시트: 옅은 테두리로 구역 구분 + 요일별 팁 칸 (2026-12-29 사용자 요청) */
+.ts-sheet { --ts-line: color-mix(in srgb, var(--border) 55%, #c4cad4); }
+.detail-row .ts-sheet { background: var(--surface); border: 1px solid var(--ts-line); border-radius: 14px; padding: 0.85rem; }
+.ts-sheet .ts-quickfill { border: 1px dashed var(--ts-line); background: var(--surface-2); }
+.ts-sheet .ts-calendar { border: 1px solid var(--ts-line); border-radius: 12px; padding: 0.5rem; background: var(--surface); }
+.ts-sheet .ts-cal-head { border-bottom: 1px solid var(--ts-line); padding-bottom: 0.3rem; }
+.ts-sheet .ts-cell { border-color: var(--ts-line); }
+.ts-sheet .ts-cell.worked { border-color: color-mix(in srgb, var(--good) 45%, var(--ts-line)); }
+.ts-sheet .ts-cell.problem { border-color: color-mix(in srgb, var(--warn) 55%, var(--ts-line)); }
+.ts-sheet .ts-select, .ts-sheet .ts-money { border-color: var(--ts-line); }
+.ts-sheet .ts-week-sum { border: 1px solid var(--ts-line); }
+.ts-tips { display: flex; flex-direction: column; gap: 0.25rem; padding-top: 0.35rem; margin-top: 0.1rem; border-top: 1px dashed var(--ts-line); }
+.ts-tips-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.ts-week-tips { font-size: 0.76rem; font-weight: 650; color: var(--good); }
