@@ -1,4 +1,5 @@
 import { Gift, Plus, X } from 'lucide-react'
+import Help from './Help'
 import { fringeById, fringeItems } from '../config/fringeBenefits'
 import { formatCurrency } from '../lib/format'
 import { usePrefs } from '../prefs'
@@ -15,7 +16,7 @@ export default function FringeEditor({ entries = [], onChange }: { entries?: Fri
       <div className="fringe-head">
         <Gift size={16} aria-hidden />
         <strong>{t('Fringe Benefit', 'Fringe benefits')}</strong>
-        <span className="muted small">{t('현금이 아닌 혜택의 가치 — 항목별 과세는 IRS Pub. 15-B 규칙표대로 자동 적용', 'Value of non-cash benefits — taxed automatically per the Pub. 15-B rules table')}</span>
+        <Help>{t('현금이 아닌 혜택의 가치 — 항목별 과세는 IRS Pub. 15-B 규칙표대로 자동 적용돼요.', 'Value of non-cash benefits — taxed automatically per the Pub. 15-B rules table.')}</Help>
       </div>
       {entries.length > 0 && (
         <ul className="fringe-rows">

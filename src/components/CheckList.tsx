@@ -27,18 +27,35 @@ export default function CheckList({ checks, limit }: { checks: Check[]; limit?: 
     )
   }
 
-  const shown = limit ? checks.slice(0, limit) : checks
+  // 같은 종류(예: I-9 미완료)가 2명 이상이면 한 줄로 묶고 이름은 작게 나열
+  type Row = { key: string; severity: Severity; text: string; names?: string[] }
+  const rows: Row[] = []
+  const byGroup = new Map<string, Row>()
+  for (const c of checks) {
+    const same = c.group ? checks.filter((x) => x.group?.ko === c.group!.ko) : []
+    if (c.group && same.length > 1) {
+      const existing = byGroup.get(c.group.ko)
+      if (existing) { existing.names!.push(c.who ?? ''); continue }
+      const row: Row = { key: `g-${c.id}`, severity: c.severity, text: lang === 'ko' ? c.group.ko : c.group.en, names: [c.who ?? ''] }
+      byGroup.set(c.group.ko, row)
+      rows.push(row)
+    } else rows.push({ key: c.id, severity: c.severity, text: lang === 'ko' ? c.ko : c.en })
+  }
+  const shown = limit ? rows.slice(0, limit) : rows
   return (
     <ul className="checks">
       {shown.map((c) => (
-        <li key={c.id} className={`check ${c.severity}`}>
+        <li key={c.key} className={`check ${c.severity}`}>
           {icon[c.severity]}
           <span className="check-tag">{label[c.severity]}</span>
-          <span>{lang === 'ko' ? c.ko : c.en}</span>
+          <span className="check-text">
+            {c.text}
+            {c.names && <> <b className="check-count">{t(`${c.names.length}명`, `${c.names.length}`)}</b><small className="check-names">{c.names.slice(0, 6).join(', ')}{c.names.length > 6 ? t(` 외 ${c.names.length - 6}명`, ` +${c.names.length - 6} more`) : ''}</small></>}
+          </span>
         </li>
       ))}
-      {limit && checks.length > limit && (
-        <li className="muted small">{t(`외 ${checks.length - limit}건`, `+${checks.length - limit} more`)}</li>
+      {limit && rows.length > limit && (
+        <li className="muted small">{t(`외 ${rows.length - limit}건`, `+${rows.length - limit} more`)}</li>
       )}
     </ul>
   )

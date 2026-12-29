@@ -1,7 +1,7 @@
 import {
   ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Clock, Info, Lock, MessageSquareWarning, OctagonAlert, Palmtree, Printer, RotateCcw, Search, Send, TriangleAlert, Undo2,
 } from 'lucide-react'
-import { Fragment, useMemo, useState, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import CheckList from '../components/CheckList'
 import Help from '../components/Help'
 import TimesheetPanel from '../components/TimesheetPanel'
@@ -16,7 +16,7 @@ import FrequencyBadge from '../components/FrequencyBadge'
 import RunSwitcher from '../components/RunSwitcher'
 import { defaultTimeFor, receivesTips } from '../config/industries'
 import type { Check as CheckItem } from '../lib/checks'
-import { formatCurrency, formatCurrencyWhole, formatDate, initials } from '../lib/format'
+import { formatCurrency, formatCurrencyWhole, formatDate, formatIso, initials } from '../lib/format'
 import { jobLabel } from '../lib/labels'
 import { baseRateForEntry, effectiveEmployee, sumResults, tippedOvertimeRate } from '../lib/payroll'
 import { cashOutOf, timeLeft } from '../lib/runStatus'
@@ -73,7 +73,7 @@ function RateInputCell({ e, entry, row, onChange, onSaveDefault }: {
       : `OT ${formatCurrency(value * cfg.overtimeMultiplier)}`
   return (
     <td className="num rate-cell editable" data-label={salary ? t('회당 급여', 'Per check') : t('시급', 'Hourly rate')}>
-      <span className={`rate-edit${changed ? ' changed' : ''}`}>
+      <span className={`rate-edit${changed ? ' changed' : ''}`} title={sub}>
         <span aria-hidden>$</span>
         <input
           type="number" inputMode="decimal" min={0} step="0.01" value={value}
@@ -95,7 +95,6 @@ function RateInputCell({ e, entry, row, onChange, onSaveDefault }: {
         />
         <small>{salary ? t('/회', '/check') : '/h'}</small>
       </span>
-      <span className="rate-sub">{sub}</span>
       {changed && (
         <span className="rate-changed">
           {t('기본', 'Default')} {formatCurrency(base)}
@@ -120,6 +119,14 @@ export default function PayrollRun() {
   const { employees, runEmployees, time, setTime, results, payDate, lastRun, upsertEmployee, status, locked, current, deadline, view, company, period, openRun, pto, runs } = store
   const checks = useChecks()
   const [step, setStep] = useState<1 | 2>(1)
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const bulkRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!bulkOpen) return
+    const close = (ev: MouseEvent) => { if (!bulkRef.current?.contains(ev.target as Node)) setBulkOpen(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [bulkOpen])
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string | null>(null)
   const [justSubmitted, setJustSubmitted] = useState(false)
@@ -131,9 +138,7 @@ export default function PayrollRun() {
   // 이 급여 기간에 일한 직원 (입사·퇴사일 반영 — 기간 중 퇴사하면 마지막 급여로 포함)
   const active = runEmployees
   const pay = parseISODate(payDate)
-  const periodStart = parseISODate(period.start)
   const md = (iso: string) => formatDate(parseISODate(iso), locale, { month: 'short', day: 'numeric' })
-  const periodEnd = parseISODate(period.end)
   const due = timeLeft(deadline, now, t)
   const totals = sumResults(results)
   const blocking = checks.filter((c) => c.severity === 'critical').length
@@ -188,8 +193,7 @@ export default function PayrollRun() {
   const sheetTips = (e: Employee) => onSheet(e) && summarizeTimesheet(time[e.id]?.daily, period.start, period.end).tipsEntered
   const fromSheet = (v: number, money?: boolean) => (
     <span className="ts-locked-val">
-      <strong>{money ? formatCurrency(v) : v}</strong>
-      <small>{t('타임시트', 'timesheet')}</small>
+      <strong title={t('타임시트에서 계산', 'From timesheet')}>{money ? formatCurrency(v) : v} <Clock size={11} aria-hidden /></strong>
     </span>
   )
 
@@ -204,20 +208,15 @@ export default function PayrollRun() {
   const header = (
     <header className="run-head">
       <div>
-        <p className="eyebrow">{company.dba} · {t('정기 급여', 'Regular payroll')}</p>
         <h1>{t('급여 실행', 'Run payroll')} <StatusBadge status={status} /></h1>
         <RunSwitcher />
-        <p className="run-freqs">{openRun.schedules.map(({ schedule: sc }) => <FrequencyBadge key={sc.id} frequency={sc.frequency} name={sc.name || undefined} size="md" />)}</p>
         <div className="run-meta">
-          <span>
-            <CalendarDays size={15} aria-hidden /> {t('급여 기간', 'Pay period')}{' '}
-            <strong>{formatDate(periodStart, locale, { month: 'short', day: 'numeric' })} – {formatDate(periodEnd, locale, { month: 'short', day: 'numeric' })}</strong>
-          </span>
-          <span>{t('지급일', 'Pay date')} <strong>{formatDate(pay, locale)}</strong></span>
+          {openRun.schedules.map(({ schedule: sc }) => <FrequencyBadge key={sc.id} frequency={sc.frequency} name={sc.name || undefined} size="sm" />)}
+          <span title={t('급여 기간', 'Pay period')}><CalendarDays size={15} aria-hidden /> <strong>{formatIso(period.start)} – {formatIso(period.end)}</strong></span>
+          <span>{t('지급', 'Pay')} <strong>{formatDate(pay, locale, { month: 'short', day: 'numeric', weekday: 'short' })}</strong></span>
           {!locked && (
-            <span className={due.overdue || due.urgent ? 'urgent' : ''}>
-              <Clock size={15} aria-hidden /> {t('제출 마감', 'Submit by')}{' '}
-              <strong>{formatDate(deadline, locale, { month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })}</strong> · {due.text}
+            <span className={`run-due${due.overdue || due.urgent ? ' urgent' : ''}`} title={formatDate(deadline, locale, { month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })}>
+              <Clock size={15} aria-hidden /> {t('마감', 'Due')} <strong>{formatDate(deadline, locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</strong> <em>{due.text}</em>
             </span>
           )}
         </div>
@@ -337,13 +336,19 @@ export default function PayrollRun() {
                 </span>
               )}
               <Help>{t('시급 직원은 이름 아래 "타임시트"를 누르면 달력이 열려요. 날마다 출근·퇴근을 고르면 정규·초과근무 시간이 자동으로 채워져요. 시급·회당 급여는 이번 회차에만 적용되고, "기본값으로 저장"을 누르면 직원 정보에도 반영돼요.', 'For hourly staff, tap "Timesheet" under the name to open a calendar — pick in/out times and hours fill in. Rates apply to this run only; "Save as default" updates the employee.')}</Help>
-              <span className="muted small">{t('모두 적용:', 'Apply to all:')}</span>
               {approvedPending && <button className="chip on" onClick={applyApprovedLeave}><Palmtree size={13} aria-hidden /> {t('승인된 휴가 반영', 'Fill approved time off')}</button>}
-              {lastRun && <button className="chip" onClick={() => applyAll((e) => lastRun.time[e.id] && { ...lastRun.time[e.id], daily: undefined, timeOff: time[e.id]?.timeOff })}>{t('지난번과 동일', 'Same as last')}</button>}
-              <button className="chip" onClick={() => applyAll((e) => defaultTimeFor(e.role, tipsOn))}>{t('직무 기본값', 'Role defaults')}</button>
-              <button className="chip" onClick={() => applyAll(() => ({ regular: 0, overtime: 0, cashTips: 0, cardTips: 0 }))}>
-                <RotateCcw size={13} aria-hidden /> {t('비우기', 'Clear')}
-              </button>
+              <div className="bulk-menu" ref={bulkRef}>
+                <button type="button" className="btn sm" aria-expanded={bulkOpen} onClick={() => setBulkOpen((o) => !o)}>
+                  {t('일괄 입력', 'Fill all')} <ChevronDown size={14} aria-hidden />
+                </button>
+                {bulkOpen && (
+                  <div className="bulk-pop" role="menu" onClick={() => setBulkOpen(false)}>
+                    {lastRun && <button type="button" role="menuitem" onClick={() => applyAll((e) => lastRun.time[e.id] && { ...lastRun.time[e.id], daily: undefined, timeOff: time[e.id]?.timeOff })}>{t('지난번과 동일', 'Same as last')}</button>}
+                    <button type="button" role="menuitem" onClick={() => applyAll((e) => defaultTimeFor(e.role, tipsOn))}>{t('직무 기본값', 'Role defaults')}</button>
+                    <button type="button" role="menuitem" className="danger" onClick={() => applyAll(() => ({ regular: 0, overtime: 0, cashTips: 0, cardTips: 0 }))}><RotateCcw size={13} aria-hidden /> {t('모두 비우기', 'Clear all')}</button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -358,7 +363,6 @@ export default function PayrollRun() {
                   {ptoOn && <th className="num">{t('휴가(PTO) 시간', 'PTO hrs')}</th>}
                   {tipsOn && <th className="num">{t('현금 팁', 'Cash tips')}</th>}
                   {tipsOn && <th className="num">{t('카드 팁', 'Card tips')}</th>}
-                  <th className="num">Fringe</th>
                   <th className="num">{t('총급여', 'Gross pay')}</th>
                   <th aria-label={t('상세', 'Details')} />
                 </tr>
@@ -430,14 +434,10 @@ export default function PayrollRun() {
                         {tipsOn && <td className="num" data-label={t('카드 팁', 'Card tips')}>
                           {sheetTips(e) ? fromSheet(h.cardTips, true) : <CellInput row={ri} col={3} money disabled={!tips} label={`${fullName(e)} ${t('카드 팁', 'card tips')}`} value={h.cardTips} onChange={(v) => setTime(e.id, { cardTips: v })} />}
                         </td>}
-                        <td className="num fringe-cell" data-label="Fringe">
-                          <button type="button" className={`chip${r.fringeTotal ? ' on' : ''}`} onClick={() => setOpen(e.id)}>
-                            {r.fringeTotal ? formatCurrency(r.fringeTotal) : t('+ 추가', '+ Add')}
-                          </button>
-                        </td>
                         <td className="num gross-cell" data-label={t('총급여', 'Gross pay')}>
                           <strong>{formatCurrency(r.grossPay)}</strong>
                           {r.tipMakeUp > 0 && <span className="tag warn">+{formatCurrency(r.tipMakeUp)} {t('보전', 'make-up')}</span>}
+                          {r.fringeTotal > 0 && <span className="tag info">Fringe {formatCurrency(r.fringeTotal)}</span>}
                         </td>
                         <td className="expand-cell">
                           <button className="icon-only" onClick={() => setOpen(isOpen ? null : e.id)} aria-expanded={isOpen} aria-label={t('상세 보기', 'Show details')}>
@@ -447,7 +447,7 @@ export default function PayrollRun() {
                       </tr>
                       {isOpen && (
                         <tr className="detail-row">
-                          <td colSpan={(tipsOn ? 9 : 7) + (ptoOn ? 1 : 0)}>
+                          <td colSpan={(tipsOn ? 8 : 6) + (ptoOn ? 1 : 0)}>
                             <div className="row-detail">
                               {!salary && <TimesheetPanel e={e} disabled={false} />}
                               <div className="row-detail-facts">
@@ -486,7 +486,6 @@ export default function PayrollRun() {
                   {ptoOn && <td className="num">{active.reduce((a, e) => a + Object.values(time[e.id]?.timeOff ?? {}).reduce((x, h) => x + h, 0), 0)}</td>}
                   {tipsOn && <td className="num">{formatCurrency(totals.cashTips)}</td>}
                   {tipsOn && <td className="num">{formatCurrency(totals.cardTips)}</td>}
-                  <td className="num">{formatCurrency(totals.fringe)}</td>
                   <td className="num"><strong>{formatCurrency(totals.gross)}</strong></td>
                   <td />
                 </tr>

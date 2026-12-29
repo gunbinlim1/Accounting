@@ -1,4 +1,5 @@
 import { ChevronDown, HandCoins, Info, OctagonAlert, TriangleAlert } from 'lucide-react'
+import Help from './Help'
 import { Fragment, useState } from 'react'
 import { periodsPerYear } from '../config/payrollConfig'
 import type { Check } from '../lib/checks'
@@ -95,7 +96,7 @@ export default function PayrollReview({ view, checks, payDate }: { view: RunView
       <section className="card table-card">
         <div className="table-toolbar">
           <h2>{t('직원별 상세', 'Employee details')}</h2>
-          <span className="muted small">{t('행을 누르면 급여명세서를 볼 수 있어요', 'Click a row to see the pay stub')}</span>
+          <Help>{t('행을 누르면 급여명세서를 볼 수 있어요.', 'Click a row to see the pay stub.')}</Help>
         </div>
         <div className="table-scroll">
           <table className="run-table review">

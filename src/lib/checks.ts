@@ -12,6 +12,9 @@ export interface Check {
   employeeId?: string
   ko: string
   en: string
+  /** 같은 종류가 여러 명일 때 한 줄로 묶어 보여 줄 제목과 직원 이름 */
+  group?: { ko: string; en: string }
+  who?: string
 }
 
 const severityOrder: Record<Severity, number> = { critical: 0, warning: 1, info: 2 }
@@ -83,7 +86,7 @@ export function runChecks({ employees, time, results, previous, ytdGross, standa
           en: `${n} has ${h.overtime} OT hours. Double-check for a typo.` })
       }
       if (e.payType === 'tipped' && h.regular + h.overtime > 0 && h.cashTips + h.cardTips === 0) {
-        add({ id: `${e.id}-notips`, severity: 'warning', employeeId: e.id,
+        add({ id: `${e.id}-notips`, severity: 'warning', employeeId: e.id, who: n, group: { ko: '팁 신고가 없는 팁 직원 (Form 4070 확인)', en: 'Tipped staff with no tips reported (check Form 4070)' },
           ko: `${n}님의 팁 신고가 없습니다. Form 4070 등으로 현금 팁을 받으셨나요?`,
           en: `${n} reported no tips. Did you collect their cash tip report (Form 4070)?` })
       }
@@ -127,7 +130,7 @@ export function runChecks({ employees, time, results, previous, ytdGross, standa
 
     // ── W-4 / I-9
     if (!e.w4) {
-      add({ id: `${e.id}-w4`, severity: 'warning', employeeId: e.id,
+      add({ id: `${e.id}-w4`, severity: 'warning', employeeId: e.id, who: n, group: { ko: 'W-4 없음 — Single·조정 없음으로 원천징수', en: 'No W-4 — withheld as Single, no adjustments' },
         ko: `${n}님의 W-4가 없어 IRS 규정대로 Single·조정 없음으로 원천징수합니다.`,
         en: `${n} has no W-4, so withholding uses Single with no adjustments per IRS rules.` })
     }
@@ -137,11 +140,11 @@ export function runChecks({ employees, time, results, previous, ytdGross, standa
         ko: `${n}님의 I-9 Section 2(서류 확인) 기한이 ${i9.daysLate}일 지났습니다. 급여는 지급하되 즉시 서류를 확인하세요.`,
         en: `${n}'s I-9 Section 2 is ${i9.daysLate} day(s) overdue. Pay wages as usual, but review documents now.` })
     } else if (i9.kind === 'copies-missing') {
-      add({ id: `${e.id}-i9copy`, severity: 'warning', employeeId: e.id,
+      add({ id: `${e.id}-i9copy`, severity: 'warning', employeeId: e.id, who: n, group: { ko: 'I-9 서류 사본 미업로드', en: 'I-9 document copies not uploaded' },
         ko: `${n}님의 I-9 서류 사본(운전면허증·사회보장카드 등)이 업로드되지 않았습니다.`,
         en: `${n}'s I-9 document copies (driver's license, Social Security card, etc.) haven't been uploaded.` })
     } else if (i9.kind === 'section2-due' || i9.kind === 'section1-missing' || i9.kind === 'documents-missing') {
-      add({ id: `${e.id}-i9`, severity: 'warning', employeeId: e.id,
+      add({ id: `${e.id}-i9`, severity: 'warning', employeeId: e.id, who: n, group: { ko: 'I-9 미완료', en: 'I-9 not complete' },
         ko: `${n}님의 I-9가 아직 완료되지 않았습니다.`,
         en: `${n}'s I-9 is not complete yet.` })
     } else if (i9.kind === 'auth-expired') {

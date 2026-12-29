@@ -1958,3 +1958,23 @@ button.ts-link.on { background: var(--accent); color: var(--accent-ink); }
 .run-table .cell-input { width: 5.4rem; }
 .run-table .rate-edit { width: 7.4rem; }
 .run-table .avatar.sm { display: none; }
+
+/* 급여 실행 정리 (2026-12-29) */
+.run-head h1 { margin-bottom: 0.35rem; }
+.run-head .run-meta { align-items: center; gap: 0.35rem 1rem; font-size: 0.86rem; }
+.run-due em { font-style: normal; color: var(--muted); font-size: 0.8rem; }
+.run-due.urgent em { color: var(--crit); }
+.run-steps { font-size: 0.82rem; }
+.bulk-menu { position: relative; }
+.bulk-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 180px; padding: 0.35rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
+.bulk-pop button { display: flex; align-items: center; gap: 0.4rem; border: 0; background: none; text-align: left; padding: 0.5rem 0.65rem; border-radius: 8px; font-size: 0.86rem; color: var(--text); }
+.bulk-pop button:hover { background: var(--surface-2); }
+.bulk-pop button.danger { color: var(--crit); }
+.ts-locked-val strong { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ts-locked-val svg { color: var(--accent); }
+.gross-cell .tag { display: block; width: fit-content; margin: 0.2rem 0 0 auto; }
+.run-table .emp-cell .muted.small { font-size: 0.76rem; }
+.rate-edit { cursor: text; }
+.check-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.45rem; }
+.check-count { font-weight: 700; }
+.check-names { flex-basis: 100%; color: var(--text-2); font-size: 0.78rem; opacity: 0.85; }
